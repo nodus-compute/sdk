@@ -1,6 +1,6 @@
 # Sandboxes
 
-A Nodus sandbox is an isolated Linux microVM (4 vCPU, 8 GiB) for agents and code execution. It starts in about 2 seconds when capacity is running, runs commands as `root` or another user, holds files, serves ports at public HTTPS addresses, and can be paused, resumed and snapshotted.
+A Nodus sandbox is an isolated Linux microVM (4 vCPU, 8 GiB by default) for agents and code execution. It starts in about 2 seconds when capacity is running, runs commands as `root` or another user, holds files, serves ports at public HTTPS addresses, and can be paused, resumed and snapshotted.
 
 Every operation below is in each SDK, the CLI, REST and MCP; see the [operations reference](operations.md) for exact names and fields.
 
@@ -67,11 +67,11 @@ Snapshots are private to your workspace. Today a snapshot is kept while capacity
 
 | Limit | Value |
 |---|---|
-| Size | 4 vCPU, 8 GiB memory |
+| Size | `base`: 4 vCPU, 8 GiB memory (default). `base-2cpu-4gb` and `base-8cpu-16gb`: pass one as `template`. A snapshot starts at the size it was saved from. |
 | Concurrent sandboxes per workspace | 20 (running and paused both count). Contact us to raise it. |
 | Longest lifetime | 24 hours from each start. Longer requests are shortened to what is left. |
 | Default lifetime | 5 minutes (`timeout_seconds: 300`) |
-| Start time | About 2 seconds when capacity is running; about 20–30 seconds for the first sandbox after a quiet period. |
+| Start time | About 2 seconds when capacity is running; about 20 seconds to a minute or two for the first sandbox after a quiet period. |
 | File read/write through the API | 1 MiB per call |
 | Command wait | up to 600 seconds per `run_command` |
 | Request body | 4 MiB |
@@ -82,7 +82,9 @@ At the concurrency limit, create returns `429 sandbox_limit`. When all capacity 
 
 | | |
 |---|---|
-| Running sandbox (4 vCPU, 8 GiB) | $0.2188 an hour, billed by the second |
+| 2 vCPU, 4 GiB | $0.1094 an hour, billed by the second |
+| 4 vCPU, 8 GiB | $0.2188 an hour, billed by the second |
+| 8 vCPU, 16 GiB | $0.4376 an hour, billed by the second |
 | Paused sandboxes and snapshots | Free |
 
 Pay after use. A new account can run up to $5 of sandboxes without a card; add a card on [Billing](https://console.nodus-compute.ai/billing) to go past that. Starting a sandbox holds the cost of the time it asks for (its timeout) against your account, and extending it holds the extra time first; you pay only for the seconds it ran. When an account has reached what it can owe, `sandbox.create` and `sandbox.set_timeout` return `402` with a message that links to Billing. See [Billing](billing.md).

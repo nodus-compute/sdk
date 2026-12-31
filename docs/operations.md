@@ -1,7 +1,7 @@
-<!-- Generated from the Nodus catalog sha256:04c25028f577e98e270976d4b99b74b8b3dff98223727342af831a8e63dc4781. DO NOT EDIT. -->
+<!-- Generated from the Nodus catalog sha256:6d81edc377d5f90696436e29b3d1183df9db48eac1a569a695d8913d1baf66f7. DO NOT EDIT. -->
 # Operations reference
 
-Every operation of the Nodus API, generated from the catalog that also generates the SDKs, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP](https://github.com/nodus-compute/mcp) tools. Catalog version `2026-12-30`, 139 operations, SDK version `2.0.0`.
+Every operation of the Nodus API, generated from the catalog that also generates the SDKs, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP](https://github.com/nodus-compute/mcp) tools. Catalog version `2026-12-30`, 140 operations, SDK version `2.0.1`.
 
 Each operation has one name in every access point:
 
@@ -14,7 +14,7 @@ Each operation has one name in every access point:
 
 ## Contents
 
-- [Sandboxes](#sandboxes): [`sandbox.create`](#sandboxcreate), [`sandbox.list`](#sandboxlist), [`sandbox.get`](#sandboxget), [`sandbox.kill`](#sandboxkill), [`sandbox.pause`](#sandboxpause), [`sandbox.resume`](#sandboxresume), [`sandbox.set_timeout`](#sandboxset_timeout), [`sandbox.run_command`](#sandboxrun_command), [`sandbox.write_file`](#sandboxwrite_file), [`sandbox.read_file`](#sandboxread_file), [`sandbox.get_preview_url`](#sandboxget_preview_url), [`sandbox.snapshot.create`](#sandboxsnapshotcreate), [`sandbox.snapshot.list`](#sandboxsnapshotlist), [`sandbox.snapshot.delete`](#sandboxsnapshotdelete)
+- [Sandboxes](#sandboxes): [`sandbox.create`](#sandboxcreate), [`sandbox.list`](#sandboxlist), [`sandbox.get`](#sandboxget), [`sandbox.kill`](#sandboxkill), [`sandbox.pause`](#sandboxpause), [`sandbox.resume`](#sandboxresume), [`sandbox.set_timeout`](#sandboxset_timeout), [`sandbox.run_command`](#sandboxrun_command), [`sandbox.write_file`](#sandboxwrite_file), [`sandbox.read_file`](#sandboxread_file), [`sandbox.get_preview_url`](#sandboxget_preview_url), [`sandbox.access`](#sandboxaccess), [`sandbox.snapshot.create`](#sandboxsnapshotcreate), [`sandbox.snapshot.list`](#sandboxsnapshotlist), [`sandbox.snapshot.delete`](#sandboxsnapshotdelete)
 - [GPU workspaces](#gpu-workspaces): [`gpu.offers.list`](#gpuofferslist), [`gpu.workspace.get`](#gpuworkspaceget), [`gpu.instances.list`](#gpuinstanceslist), [`gpu.launch`](#gpulaunch), [`gpu.instance.action`](#gpuinstanceaction), [`gpu.jobs.list`](#gpujobslist), [`gpu.job.action`](#gpujobaction), [`gpu.jobs.launch`](#gpujobslaunch), [`gpu.watches.create`](#gpuwatchescreate), [`gpu.volumes.list`](#gpuvolumeslist), [`gpu.volumes.grant`](#gpuvolumesgrant), [`gpu.volumes.revoke`](#gpuvolumesrevoke), [`gpu.setups.list`](#gpusetupslist), [`gpu.setups.get`](#gpusetupsget), [`gpu.setups.save`](#gpusetupssave), [`gpu.setups.delete`](#gpusetupsdelete), [`gpu.ssh_key.set`](#gpussh_keyset), [`gpu.ssh_key.remove`](#gpussh_keyremove)
 - [Billing](#billing): [`billing.get`](#billingget), [`billing.checkout`](#billingcheckout), [`billing.card.setup`](#billingcardsetup), [`billing.card.remove`](#billingcardremove), [`billing.auto_topup.set`](#billingauto_topupset)
 - [API keys](#api-keys): [`keys.list`](#keyslist), [`keys.create`](#keyscreate), [`keys.revoke`](#keysrevoke)
@@ -46,7 +46,7 @@ Create a sandbox.
 
 | Field | Type | Required | Description | Constraints |
 |---|---|---|---|---|
-| `template` | `string` | no | 'base' (default), 'helix' (base with the Helix toolchain: helix, Z3), or a snapshot ID this workspace made. | max length 69; pattern `^(base\\|helix\\|snap-[a-f0-9]{16,64})$` |
+| `template` | `string` | no | 'base' (default: 4 vCPU, 8 GiB), 'base-2cpu-4gb', 'base-8cpu-16gb', 'helix' (base with the Helix toolchain: helix, Z3), or a snapshot ID this workspace made, which starts at the size it was saved from. | max length 69; pattern `^(base\\|base-2cpu-4gb\\|base-4cpu-8gb\\|base-8cpu-16gb\\|helix\\|snap-[a-f0-9]{16,64})$` |
 | `timeout_seconds` | `integer` | no | Seconds it may run before it ends by itself. Default 300. | ≥ 1; ≤ 86400 |
 
 Returns: a JSON object.
@@ -291,6 +291,29 @@ The public HTTPS address of a port inside a sandbox.
 | `port` | `integer` | yes | Port a server listens on inside the sandbox. | ≥ 1; ≤ 65535 |
 
 Returns: `url` (`string`), `port` (`integer`).
+
+### `sandbox.access`
+
+The address and token that reach a sandbox directly, for terminals and file transfer.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/sandboxes/{sandbox_id}/access` |
+| MCP tool | `sandbox_access` |
+| CLI | `nodus sandbox access --sandbox-id <sandbox_id>` |
+| TypeScript / JavaScript | `await nodus.sandbox.access({ ... })` |
+| Python | `nodus.sandbox.access(sandbox_id=...)` |
+| Rust | `nodus.sandbox().access(SandboxAccessInput { .. }).await?` |
+| Go | `c.Sandbox.Access(ctx, nodus.SandboxAccessInput{ ... })` |
+| Scope | `sandbox:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `sandbox_id` (path) | `string` | yes | Sandbox ID, as sandbox.create or sandbox.list returns it. | max length 64; pattern `^[a-z0-9][a-z0-9-]{0,63}$` |
+
+Returns: `url` (`string`), `access_token` (`string`).
 
 ### `sandbox.snapshot.create`
 

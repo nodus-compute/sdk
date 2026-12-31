@@ -612,7 +612,7 @@ dependencies = [
 
 [[package]]
 name = "nodus-cli"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "nodus-compute",
  "serde_json",
@@ -620,7 +620,7 @@ dependencies = [
 
 [[package]]
 name = "nodus-compute"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "reqwest",
  "serde",

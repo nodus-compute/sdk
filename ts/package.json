@@ -1,6 +1,6 @@
 {
   "name": "@nodus-compute/sdk",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Official Nodus Compute SDK for TypeScript and JavaScript: sandboxes, GPU workspaces, BYOCloud, the GPU Market and billing",
   "license": "MIT",
   "repository": {
@@ -50,5 +50,5 @@
   "devDependencies": {
     "typescript": "^5.9.0"
   },
-  "nodusCatalog": "sha256:04c25028f577e98e270976d4b99b74b8b3dff98223727342af831a8e63dc4781"
+  "nodusCatalog": "sha256:6d81edc377d5f90696436e29b3d1183df9db48eac1a569a695d8913d1baf66f7"
 }

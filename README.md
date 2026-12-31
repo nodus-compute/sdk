@@ -203,7 +203,7 @@ examples/                         one runnable quickstart per language
 
 ## Status
 
-Version `2.0.0`. The API is stable for the operations marked `live` in the [operations reference](docs/operations.md); `planned` operations are listed so clients can be written against them, and answer `501 not_implemented` for now. Service status: [status.nodus-compute.ai](https://status.nodus-compute.ai).
+Version `2.0.1`. The API is stable for the operations marked `live` in the [operations reference](docs/operations.md); `planned` operations are listed so clients can be written against them, and answer `501 not_implemented` for now. Service status: [status.nodus-compute.ai](https://status.nodus-compute.ai).
 
 ## Contributing, security and license
 
