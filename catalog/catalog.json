@@ -1,0 +1,3085 @@
+{
+  "note": "Customer-facing snapshot of the Nodus catalog sha256:056843b4b47a85a0b50e6d382e14296eaa691d992d3e6224a5df73825f299c93. The SDKs, CLI, OpenAPI spec and MCP tools are generated from the same catalog.",
+  "catalog_version": "2026-12-30",
+  "catalog_sha256": "056843b4b47a85a0b50e6d382e14296eaa691d992d3e6224a5df73825f299c93",
+  "sdk_version": "0.1.0",
+  "api_url": "https://api.nodus-compute.ai",
+  "operations": [
+    {
+      "id": "sandbox.create",
+      "area": "sandbox",
+      "summary": "Create a sandbox",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/sandboxes"
+      },
+      "mcp_tool": "sandbox_create",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "type": "string",
+            "pattern": "^(base|snap-[a-f0-9]{16,64})$",
+            "maxLength": 69,
+            "description": "'base' (default), or a snapshot ID this workspace made."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "Seconds it may run before it ends by itself. Default 300."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sandbox.list",
+      "area": "sandbox",
+      "summary": "List this workspace's running and paused sandboxes",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/sandboxes"
+      },
+      "mcp_tool": "sandbox_list",
+      "scope": "sandbox:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "id": "sandbox.get",
+      "area": "sandbox",
+      "summary": "Get one sandbox",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/sandboxes/{sandbox_id}"
+      },
+      "mcp_tool": "sandbox_get",
+      "scope": "sandbox:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          }
+        },
+        "required": [
+          "sandbox_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sandbox.kill",
+      "area": "sandbox",
+      "summary": "End a sandbox now; its files are gone afterwards",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/sandboxes/{sandbox_id}"
+      },
+      "mcp_tool": "sandbox_kill",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          }
+        },
+        "required": [
+          "sandbox_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sandbox.pause",
+      "area": "sandbox",
+      "summary": "Pause a sandbox (billing stops until it resumes)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/sandboxes/{sandbox_id}/pause"
+      },
+      "mcp_tool": "sandbox_pause",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "memory": {
+            "type": "boolean",
+            "description": "Keep memory (default true). false keeps only the filesystem."
+          }
+        },
+        "required": [
+          "sandbox_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sandbox.resume",
+      "area": "sandbox",
+      "summary": "Resume a paused sandbox",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/sandboxes/{sandbox_id}/resume"
+      },
+      "mcp_tool": "sandbox_resume",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "Seconds the sandbox may run from now (at most 24 hours from its start)."
+          }
+        },
+        "required": [
+          "sandbox_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sandbox.set_timeout",
+      "area": "sandbox",
+      "summary": "Make a sandbox end this many seconds from now",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/sandboxes/{sandbox_id}/timeout"
+      },
+      "mcp_tool": "sandbox_set_timeout",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "Seconds the sandbox may run from now (at most 24 hours from its start)."
+          }
+        },
+        "required": [
+          "sandbox_id",
+          "timeout_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sandbox.run_command",
+      "area": "sandbox",
+      "summary": "Run a shell command (bash -l -c) and return its exit code, stdout and stderr",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/sandboxes/{sandbox_id}/commands"
+      },
+      "mcp_tool": "sandbox_run_command",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "command": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 100000,
+            "description": "The shell command."
+          },
+          "cwd": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 4096,
+            "description": "Working directory. Default: the user's home."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600,
+            "description": "Stop waiting after this long. Default 60."
+          },
+          "user": {
+            "type": "string",
+            "pattern": "^[a-z_][a-z0-9_-]{0,31}$",
+            "maxLength": 32,
+            "description": "Linux user, e.g. 'root'. Default: the sandbox's default user."
+          }
+        },
+        "required": [
+          "sandbox_id",
+          "command"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "timed_out": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "sandbox.write_file",
+      "area": "sandbox",
+      "summary": "Write a UTF-8 text file (up to 1 MiB), creating parent directories",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/sandboxes/{sandbox_id}/files"
+      },
+      "mcp_tool": "sandbox_write_file",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "path": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 4096,
+            "description": "File path, absolute or relative to the home directory."
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1048576,
+            "description": "File content (at most 1 MiB as UTF-8)."
+          },
+          "user": {
+            "type": "string",
+            "pattern": "^[a-z_][a-z0-9_-]{0,31}$",
+            "maxLength": 32,
+            "description": "Linux user, e.g. 'root'. Default: the sandbox's default user."
+          }
+        },
+        "required": [
+          "sandbox_id",
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "sandbox.read_file",
+      "area": "sandbox",
+      "summary": "Read a file (up to 1 MiB); text as is, other bytes as base64",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/sandboxes/{sandbox_id}/files"
+      },
+      "mcp_tool": "sandbox_read_file",
+      "scope": "sandbox:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "path": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 4096,
+            "description": "File path, absolute or relative to the home directory."
+          },
+          "user": {
+            "type": "string",
+            "pattern": "^[a-z_][a-z0-9_-]{0,31}$",
+            "maxLength": 32,
+            "description": "Linux user, e.g. 'root'. Default: the sandbox's default user."
+          }
+        },
+        "required": [
+          "sandbox_id",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "content": {
+            "type": "string"
+          },
+          "encoding": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "sandbox.get_preview_url",
+      "area": "sandbox",
+      "summary": "The public HTTPS address of a port inside a sandbox",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/sandboxes/{sandbox_id}/preview-url"
+      },
+      "mcp_tool": "sandbox_get_preview_url",
+      "scope": "sandbox:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "Port a server listens on inside the sandbox."
+          }
+        },
+        "required": [
+          "sandbox_id",
+          "port"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "sandbox.snapshot.create",
+      "area": "sandbox",
+      "summary": "Snapshot a sandbox's filesystem and memory",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/sandboxes/{sandbox_id}/snapshots"
+      },
+      "mcp_tool": "sandbox_snapshot_create",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Sandbox ID, as sandbox.create or sandbox.list returns it."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Optional name."
+          }
+        },
+        "required": [
+          "sandbox_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "sandbox.snapshot.list",
+      "area": "sandbox",
+      "summary": "List this workspace's snapshots",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/snapshots"
+      },
+      "mcp_tool": "sandbox_snapshot_list",
+      "scope": "sandbox:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "sandbox_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "maxLength": 64,
+            "description": "Only snapshots of this sandbox."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Only snapshots with this name."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "id": "sandbox.snapshot.delete",
+      "area": "sandbox",
+      "summary": "Delete a snapshot",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/snapshots/{snapshot_id}"
+      },
+      "mcp_tool": "sandbox_snapshot_delete",
+      "scope": "sandbox:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^snap-[a-f0-9]{16,64}$",
+            "maxLength": 69,
+            "description": "Snapshot ID (snap-...)."
+          }
+        },
+        "required": [
+          "snapshot_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.offers.list",
+      "area": "gpu",
+      "summary": "GPU offers with live prices",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/gpu/offers"
+      },
+      "mcp_tool": "gpu_offers_list",
+      "scope": "gpu:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "GPU model, e.g. H100."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16,
+            "description": "GPUs per machine. Default 1."
+          },
+          "disk": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16384,
+            "description": "Disk in GB. Default 20."
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Only this location (with refresh and model)."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "Ask suppliers now instead of the cached market."
+          },
+          "locations": {
+            "type": "boolean",
+            "description": "One offer per location."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.workspace.get",
+      "area": "gpu",
+      "summary": "The workspace: balance, SSH key revision and launch features",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/gpu/workspace"
+      },
+      "mcp_tool": "gpu_workspace_get",
+      "scope": "gpu:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.instances.list",
+      "area": "gpu",
+      "summary": "This workspace's GPU instances",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/gpu/instances"
+      },
+      "mcp_tool": "gpu_instances_list",
+      "scope": "gpu:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.launch",
+      "area": "gpu",
+      "summary": "Rent a GPU instance on local disk",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/instances"
+      },
+      "mcp_tool": "gpu_launch",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID; repeating it returns the same launch."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$",
+            "maxLength": 48
+          },
+          "gpu": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "GPU model, as gpu.offers.list names it."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "vram": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4096
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "disk": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16384
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "container",
+              "vm"
+            ]
+          },
+          "included_disk": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "max_total": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Most you will pay per hour, in dollars."
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 168
+          },
+          "image": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9./_:@-]{0,254}$",
+            "maxLength": 255,
+            "description": "Container image (containers only)."
+          },
+          "ssh_revision": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The SSH key revision gpu.workspace.get shows; confirms the key to install."
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 90,
+            "description": "Wait this long for capacity. Default 0."
+          },
+          "allow_other_locations": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request_id",
+          "name",
+          "gpu",
+          "kind",
+          "included_disk",
+          "max_total",
+          "hours",
+          "ssh_revision"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.instance.action",
+      "area": "gpu",
+      "summary": "Start, stop or terminate a GPU instance",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/instances/{instance_id}/actions"
+      },
+      "mcp_tool": "gpu_instance_action",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop",
+              "terminate"
+            ]
+          }
+        },
+        "required": [
+          "instance_id",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.jobs.list",
+      "area": "gpu",
+      "summary": "This workspace's managed GPU jobs and capacity watches",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/gpu/jobs"
+      },
+      "mcp_tool": "gpu_jobs_list",
+      "scope": "gpu:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.job.action",
+      "area": "gpu",
+      "summary": "Cancel or move a managed GPU job, or remove a capacity watch",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/jobs/{job_id}/actions"
+      },
+      "mcp_tool": "gpu_job_action",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "Job ID (or, for unwatch, the watch ID)."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "cancel",
+              "move",
+              "unwatch"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "files"
+            ],
+            "description": "move: how state moves ('files')."
+          },
+          "confirm_move": {
+            "type": "boolean"
+          },
+          "move_revision": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "move: the moveRevision gpu.jobs.list shows."
+          }
+        },
+        "required": [
+          "job_id",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "billing.get",
+      "area": "billing",
+      "summary": "Balance, holds and recent charges across every product",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/billing"
+      },
+      "mcp_tool": "billing_get",
+      "scope": "billing:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "keys.list",
+      "area": "keys",
+      "summary": "This workspace's API keys and their scopes",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/keys"
+      },
+      "mcp_tool": "keys_list",
+      "scope": "keys:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "keys.create",
+      "area": "keys",
+      "summary": "Create an API key; the secret is shown once",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/keys"
+      },
+      "mcp_tool": "keys_create",
+      "scope": "keys:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "scopes": {
+            "type": "string",
+            "pattern": "^(\\*|\\*:read|[a-z]+:(read|write))(,(\\*|\\*:read|[a-z]+:(read|write)))*$",
+            "maxLength": 512,
+            "description": "Comma-separated grants: 'area:read', 'area:write', '*:read' or '*'. Omit for every scope."
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "keys.revoke",
+      "area": "keys",
+      "summary": "Revoke an API key",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/keys/{key_id}"
+      },
+      "mcp_tool": "keys_revoke",
+      "scope": "keys:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "key_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.get",
+      "area": "byoc",
+      "summary": "This workspace's BYOCloud state: connections, destinations, routing estimates, deployments and jobs",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc"
+      },
+      "mcp_tool": "byoc_get",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.inventory",
+      "area": "byoc",
+      "summary": "Resources in one connected cloud account (at most 1,000)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc/inventory"
+      },
+      "mcp_tool": "byoc_inventory",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "azure",
+              "gcp",
+              "reporting"
+            ],
+            "description": "azure: an Azure subscription grant; gcp: a validated Google Cloud connection; reporting: a reporting-only project."
+          },
+          "connection_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "maxLength": 80,
+            "description": "The connection, grant or reporting ID, as byoc.get lists it."
+          }
+        },
+        "required": [
+          "source",
+          "connection_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.jobs.list",
+      "area": "byoc",
+      "summary": "Scheduled BYOCloud jobs, queued first",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc/jobs"
+      },
+      "mcp_tool": "byoc_jobs_list",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Page size. Default 100."
+          },
+          "cursor": {
+            "type": "string",
+            "pattern": "^[0-2]:[0-9]{1,16}:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 56,
+            "description": "next_cursor from the previous page."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.jobs.plan",
+      "area": "byoc",
+      "summary": "Plan a job across connected clouds; the plan is a draft for 10 minutes and launches nothing",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/byoc/jobs/plans"
+      },
+      "mcp_tool": "byoc_jobs_plan",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "inference",
+              "training",
+              "development",
+              "agent",
+              "container",
+              "custom"
+            ]
+          },
+          "targets": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$",
+              "maxLength": 80
+            },
+            "description": "One to six destination IDs (or give group)."
+          },
+          "group": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60,
+            "description": "A routing alias from byoc.offer.save instead of targets."
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "cost",
+              "load"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{0,64}$",
+            "maxLength": 64
+          },
+          "ceiling": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000000,
+            "description": "Most one run may be estimated at, in USD micros."
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Start time, ms since the epoch, within 30 days."
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A prerequisite job ID."
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "rehearsed"
+            ]
+          },
+          "cpu": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "memory": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "gpus": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1024
+          },
+          "accelerator": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{0,80}$",
+            "maxLength": 80
+          },
+          "lifetime": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10080,
+            "description": "Minutes before timed cleanup (5 to 10080)."
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Container image pinned by digest (name@sha256:...)."
+          },
+          "runner": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,19}$",
+                "maxLength": 20
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,62}$",
+                "maxLength": 63
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "failover": {
+            "type": "string",
+            "enum": [
+              "never",
+              "on-failure"
+            ]
+          },
+          "primary": {
+            "type": "string",
+            "enum": [
+              "",
+              "azure",
+              "gcp"
+            ]
+          },
+          "retry_safe": {
+            "type": "boolean",
+            "description": "The workload is idempotent (required for recovery)."
+          },
+          "checkpoint": {
+            "type": "boolean"
+          },
+          "script": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "custom jobs: an LF-only shell script."
+          }
+        },
+        "required": [
+          "name",
+          "purpose"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.jobs.queue",
+      "area": "byoc",
+      "summary": "Queue a planned job: 'rehearse' checks placement only; 'deploy' launches in your cloud at your provider's charges",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/byoc/jobs/{job_id}/queue"
+      },
+      "mcp_tool": "byoc_jobs_queue",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "rehearse",
+              "deploy"
+            ]
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "deploy: approve provider charges."
+          },
+          "approve_script": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "deploy with a script: its scriptDigest from the plan."
+          },
+          "approve_failover": {
+            "type": "boolean"
+          },
+          "approve_delete": {
+            "type": "boolean",
+            "description": "deploy with a lifetime: approve timed deletion."
+          }
+        },
+        "required": [
+          "job_id",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.jobs.cancel",
+      "area": "byoc",
+      "summary": "Cancel a queued or draft job",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/byoc/jobs/{job_id}/cancel"
+      },
+      "mcp_tool": "byoc_jobs_cancel",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.jobs.history",
+      "area": "byoc",
+      "summary": "A job's events, spec and destinations",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc/jobs/{job_id}/history"
+      },
+      "mcp_tool": "byoc_jobs_history",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.models.list",
+      "area": "byoc",
+      "summary": "Models enabled for workspace requests, with their cloud deployments",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc/connected-models"
+      },
+      "mcp_tool": "byoc_models_list",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.models.enable",
+      "area": "byoc",
+      "summary": "Enable a model deployed in your cloud for workspace requests",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/byoc/connected-models"
+      },
+      "mcp_tool": "byoc_models_enable",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "connection_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "maxLength": 80,
+            "description": "Azure grant (az-...) or Google Cloud connection ID."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "host": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Azure: the resource host, as model discovery lists it."
+          },
+          "deployment": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "Must be true: approve this model for workspace requests."
+          }
+        },
+        "required": [
+          "connection_id",
+          "model",
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.models.disable",
+      "area": "byoc",
+      "summary": "Stop routing workspace requests to an enabled model",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/byoc/connected-models/{model_id}"
+      },
+      "mcp_tool": "byoc_models_disable",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "The id byoc.models.list shows."
+          }
+        },
+        "required": [
+          "model_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.offer.save",
+      "area": "byoc",
+      "summary": "Save a routing alias and per-run estimate for a destination",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/byoc/offers/{connection_id}"
+      },
+      "mcp_tool": "byoc_offer_save",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "connection_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "maxLength": 80
+          },
+          "alias": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "gross": {
+            "type": "string",
+            "pattern": "^(|[0-9]{1,7}(\\.[0-9]{1,6})?)$",
+            "maxLength": 14,
+            "description": "USD per run, or '' for no estimate."
+          },
+          "credit": {
+            "type": "string",
+            "pattern": "^[0-9]{1,7}(\\.[0-9]{1,6})?$",
+            "maxLength": 14,
+            "description": "Credit applicable to one run, in USD."
+          },
+          "expires": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "When the estimate expires (ISO 8601, within 31 days). Needed with gross."
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "Must be true: the destinations run equivalent workloads."
+          }
+        },
+        "required": [
+          "connection_id",
+          "alias",
+          "gross",
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.offer.clear",
+      "area": "byoc",
+      "summary": "Remove a destination's routing estimate",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/byoc/offers/{connection_id}"
+      },
+      "mcp_tool": "byoc_offer_clear",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "connection_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "connection_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.inference.models",
+      "area": "byoc",
+      "summary": "Models you can chat with through BYOCloud (OpenAI list format)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc/models"
+      },
+      "mcp_tool": "byoc_inference_models",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.inference.chat",
+      "area": "byoc",
+      "summary": "Chat completion on a model in your own cloud (OpenAI-compatible, no streaming)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/byoc/chat/completions"
+      },
+      "mcp_tool": "byoc_inference_chat",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "A model byoc.inference.models lists."
+          },
+          "messages": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "system",
+                    "developer",
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 1000000
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "max_completion_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "stop": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "user": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.listings.browse",
+      "area": "market",
+      "summary": "Browse anonymous public listings for whole dedicated GPUs",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/listings"
+      },
+      "mcp_tool": "market_listings_browse",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "Only this side."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "GPU model as the Market names it, e.g. 'H100 SXM'."
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers)."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.resale.search",
+      "area": "market",
+      "summary": "Match a buyer or seller brief against live anonymous listings",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/resale"
+      },
+      "mcp_tool": "market_resale_search",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "GPU model as the Market names it, e.g. 'H100 SXM'."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 260
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers)."
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0.0001,
+            "maximum": 100000,
+            "description": "USD per GPU-hour: buyer ceiling or seller minimum."
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "site": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "deployment": {
+            "type": "string",
+            "enum": [
+              "Bare metal",
+              "Virtual machine",
+              "Managed Kubernetes",
+              "Managed cluster"
+            ]
+          },
+          "start_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "maxLength": 10,
+            "description": "UTC start date, YYYY-MM-DD."
+          }
+        },
+        "required": [
+          "side",
+          "model",
+          "quantity",
+          "weeks",
+          "region",
+          "rate"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.message.match",
+      "area": "market",
+      "summary": "Find resale matches for a forwarded deal message (no posting, no contact exchange)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/messages/match"
+      },
+      "mcp_tool": "market_message_match",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 1500
+          }
+        },
+        "required": [
+          "side",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.shortlists.read",
+      "area": "market",
+      "summary": "This desk's saved searches and their current matches",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/shortlists"
+      },
+      "mcp_tool": "market_shortlists_read",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.searches.save",
+      "area": "market",
+      "summary": "Save confirmed GPU terms as a private search the Market keeps checking",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/searches"
+      },
+      "mcp_tool": "market_searches_save",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "GPU model as the Market names it, e.g. 'H100 SXM'."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 260
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers)."
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0.0001,
+            "maximum": 100000,
+            "description": "USD per GPU-hour: buyer ceiling or seller minimum."
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "site": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "deployment": {
+            "type": "string",
+            "enum": [
+              "Bare metal",
+              "Virtual machine",
+              "Managed Kubernetes",
+              "Managed cluster"
+            ]
+          },
+          "start_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "maxLength": 10,
+            "description": "UTC start date, YYYY-MM-DD."
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://",
+            "maxLength": 2048,
+            "description": "Optional private HTTPS link to the original message."
+          }
+        },
+        "required": [
+          "side",
+          "model",
+          "quantity",
+          "weeks",
+          "region",
+          "rate"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deals.read",
+      "area": "market",
+      "summary": "This desk's private deals, match stages and approved introductions",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/deals"
+      },
+      "mcp_tool": "market_deals_read",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deals.capture",
+      "area": "market",
+      "summary": "Save a private GPU deal, or update one by its deal reference",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/deals"
+      },
+      "mcp_tool": "market_deals_capture",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID; reuse it when retrying."
+          },
+          "brief": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 1450
+          },
+          "deal_ref": {
+            "type": "string",
+            "pattern": "^D-[A-F0-9]{10}$",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "side",
+          "request_id",
+          "brief"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deal.manage",
+      "area": "market",
+      "summary": "Publish or close an owned deal, or accept or decline a proposed introduction",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/deals/{ref}/actions"
+      },
+      "mcp_tool": "market_deal_manage",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[DM]-[A-F0-9]{10}$",
+            "maxLength": 12,
+            "description": "D-... for publish and close; M-... for introductions."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "close",
+              "accept_intro",
+              "decline_intro"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID; reuse it when retrying."
+          }
+        },
+        "required": [
+          "ref",
+          "side",
+          "action",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.sources.list",
+      "area": "market",
+      "summary": "This desk's connected-account snapshots",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/sources"
+      },
+      "mcp_tool": "market_sources_list",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.sources.read",
+      "area": "market",
+      "summary": "A connected account's private compute briefs",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/sources/{source_id}"
+      },
+      "mcp_tool": "market_sources_read",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "source_id",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.sources.sync",
+      "area": "market",
+      "summary": "Replace one private source snapshot with compute briefs (revision 0 creates it)",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/market/sources/{source_id}"
+      },
+      "mcp_tool": "market_sources_sync",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 80
+          },
+          "market_side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "briefs": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 1200
+            }
+          }
+        },
+        "required": [
+          "source_id",
+          "side",
+          "revision",
+          "label",
+          "market_side",
+          "briefs"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.mandates.create",
+      "area": "market",
+      "summary": "Draft a standing agent mandate with hard price, quantity and term limits",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/mandates"
+      },
+      "mcp_tool": "market_mandates_create",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "GPU model, e.g. H100 SXM."
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers)."
+          },
+          "min_quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "max_quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "min_weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 260
+          },
+          "max_weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 260
+          },
+          "opening_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "USD per GPU-hour the agent opens at."
+          },
+          "limit_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "USD per GPU-hour the agent may never cross."
+          },
+          "max_rounds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "autonomy": {
+            "type": "string",
+            "enum": [
+              "propose",
+              "negotiate"
+            ]
+          },
+          "driver": {
+            "type": "string",
+            "enum": [
+              "nodus",
+              "external"
+            ]
+          },
+          "budget_usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "expires_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "required": [
+          "side",
+          "label",
+          "model",
+          "max_quantity",
+          "max_weeks",
+          "opening_rate",
+          "limit_rate"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.mandates.list",
+      "area": "market",
+      "summary": "This owner's mandates, limits, autonomy and spend",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/mandates"
+      },
+      "mcp_tool": "market_mandates_list",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.mandates.revoke",
+      "area": "market",
+      "summary": "Revoke a mandate and withdraw its open negotiations",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/market/mandates/{mandate_id}"
+      },
+      "mcp_tool": "market_mandates_revoke",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "mandate_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "mandate_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.counterparties.discover",
+      "area": "market",
+      "summary": "Anonymous standing mandates from other desks, with fit scores",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/counterparties"
+      },
+      "mcp_tool": "market_counterparties_discover",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "Only this side."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "GPU model as the Market names it, e.g. 'H100 SXM'."
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.negotiations.open",
+      "area": "market",
+      "summary": "Open a negotiation between your mandate and a counterparty mandate",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/negotiations"
+      },
+      "mcp_tool": "market_negotiations_open",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "mandate_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "counterparty_mandate_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "mandate_id",
+          "counterparty_mandate_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.negotiations.respond",
+      "area": "market",
+      "summary": "Accept, counter or reject when it is your turn",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/negotiations/{thread_id}/responses"
+      },
+      "mcp_tool": "market_negotiations_respond",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "counter",
+              "reject"
+            ]
+          },
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "thread_id",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.negotiations.read",
+      "area": "market",
+      "summary": "This owner's negotiations, turns, history and agreed terms",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/negotiations"
+      },
+      "mcp_tool": "market_negotiations_read",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.negotiations.confirm",
+      "area": "market",
+      "summary": "Confirm agreed terms (commit autonomy and accepted Deal Terms only)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/negotiations/{thread_id}/confirm"
+      },
+      "mcp_tool": "market_negotiations_confirm",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "thread_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.receipts.report",
+      "area": "market",
+      "summary": "Seller: report what the introduced buyer paid in one month of a confirmed deal",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/negotiations/{thread_id}/receipts"
+      },
+      "mcp_tool": "market_receipts_report",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^20[0-9][0-9]-(0[1-9]|1[0-2])$",
+            "maxLength": 7
+          },
+          "usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "final": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "thread_id",
+          "month",
+          "usd"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.index.read",
+      "area": "market",
+      "summary": "The public market index per GPU model: best openings, live GPUs and 30-day deal average",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/index"
+      },
+      "mcp_tool": "market_index_read",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "GPU model as the Market names it, e.g. 'H100 SXM'."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.leads.discover",
+      "area": "market",
+      "summary": "Public posts scouts found that fit this owner's live mandates",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/leads"
+      },
+      "mcp_tool": "market_leads_discover",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "mandate_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.exchange.get",
+      "area": "market",
+      "summary": "The continuous GPU exchange: order book, recent fills and your entitlements",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/exchange"
+      },
+      "mcp_tool": "market_exchange_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.exchange.entitlement.get",
+      "area": "market",
+      "summary": "One exchange entitlement",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/exchange/entitlements/{entitlement_id}"
+      },
+      "mcp_tool": "market_exchange_entitlement_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "entitlement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "entitlement_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.exchange.order",
+      "area": "market",
+      "summary": "Place a bid or ask on the continuous GPU exchange",
+      "status": "planned",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/exchange/orders"
+      },
+      "mcp_tool": "market_exchange_order",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "bid",
+              "ask"
+            ]
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "limit",
+              "market"
+            ]
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers)."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 512
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2160
+          },
+          "rate_usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "side",
+          "sku",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "inference.chat",
+      "area": "inference",
+      "summary": "Chat completion on a Nodus-hosted model",
+      "status": "planned",
+      "http": {
+        "method": "POST",
+        "path": "/v1/inference/chat"
+      },
+      "mcp_tool": "inference_chat",
+      "scope": "inference:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "messages": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "system",
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 1000000
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "training.create",
+      "area": "training",
+      "summary": "Start a training job",
+      "status": "planned",
+      "http": {
+        "method": "POST",
+        "path": "/v1/training/jobs"
+      },
+      "mcp_tool": "training_create",
+      "scope": "training:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "dataset": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "gpu": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 720
+          }
+        },
+        "required": [
+          "model",
+          "dataset"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "rl.create",
+      "area": "rl",
+      "summary": "Start a reinforcement-learning run",
+      "status": "planned",
+      "http": {
+        "method": "POST",
+        "path": "/v1/rl/jobs"
+      },
+      "mcp_tool": "rl_create",
+      "scope": "rl:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "environment": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "gpu": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 720
+          }
+        },
+        "required": [
+          "model",
+          "environment"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    }
+  ],
+  "mcp_aliases": {
+    "create_sandbox": "sandbox.create",
+    "list_sandboxes": "sandbox.list",
+    "run_command": "sandbox.run_command",
+    "write_file": "sandbox.write_file",
+    "read_file": "sandbox.read_file",
+    "get_preview_url": "sandbox.get_preview_url",
+    "set_sandbox_timeout": "sandbox.set_timeout",
+    "kill_sandbox": "sandbox.kill"
+  }
+}

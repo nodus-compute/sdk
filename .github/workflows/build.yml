@@ -1,0 +1,73 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build ESM, CJS and declarations
+        working-directory: ts
+        run: npm ci && npm run build
+      - name: Load the CommonJS and ESM builds
+        working-directory: ts
+        run: |
+          node -e "const { Nodus } = require('./dist/cjs/index.js'); if (typeof Nodus !== 'function') process.exit(1)"
+          node --input-type=module -e "import { Nodus } from './dist/esm/index.js'; if (typeof Nodus !== 'function') process.exit(1)"
+      - name: Typecheck the TypeScript example
+        run: ts/node_modules/.bin/tsc -p examples/ts
+      - name: Syntax-check the JavaScript example
+        run: node --check examples/js/quickstart.mjs
+
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile
+        run: python -m py_compile python/nodus_compute/*.py examples/python/quickstart.py
+      - name: Build the package and import it
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build python
+          python -m pip install python/dist/*.whl
+          python -c "import nodus_compute; print(nodus_compute.VERSION)"
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the SDK, CLI and examples
+        run: cargo build --workspace --all-targets --locked
+      - name: CLI lists its operations
+        run: cargo run -q -p nodus-cli -- ops > /dev/null
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+      - name: Vet and build
+        working-directory: go
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go build ./...
