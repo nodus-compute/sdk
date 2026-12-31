@@ -1,7 +1,7 @@
-<!-- Generated from the Nodus catalog sha256:22a8b4dc67c621597a5bdb14ae6819adee7441355b9bb6c2bf13da19feeabfd4. DO NOT EDIT. -->
+<!-- Generated from the Nodus catalog sha256:04c25028f577e98e270976d4b99b74b8b3dff98223727342af831a8e63dc4781. DO NOT EDIT. -->
 # Operations reference
 
-Every operation of the Nodus API, generated from the catalog that also generates the SDKs, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP](https://github.com/nodus-compute/mcp) tools. Catalog version `2026-12-30`, 137 operations, SDK version `2.0.0`.
+Every operation of the Nodus API, generated from the catalog that also generates the SDKs, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP](https://github.com/nodus-compute/mcp) tools. Catalog version `2026-12-30`, 139 operations, SDK version `2.0.0`.
 
 Each operation has one name in every access point:
 
@@ -20,6 +20,7 @@ Each operation has one name in every access point:
 - [API keys](#api-keys): [`keys.list`](#keyslist), [`keys.create`](#keyscreate), [`keys.revoke`](#keysrevoke)
 - [BYOCloud (your own cloud accounts)](#byocloud-your-own-cloud-accounts): [`byoc.get`](#byocget), [`byoc.inventory`](#byocinventory), [`byoc.jobs.list`](#byocjobslist), [`byoc.jobs.plan`](#byocjobsplan), [`byoc.jobs.queue`](#byocjobsqueue), [`byoc.jobs.cancel`](#byocjobscancel), [`byoc.jobs.history`](#byocjobshistory), [`byoc.models.list`](#byocmodelslist), [`byoc.models.enable`](#byocmodelsenable), [`byoc.models.disable`](#byocmodelsdisable), [`byoc.offer.save`](#byocoffersave), [`byoc.offer.clear`](#byocofferclear), [`byoc.inference.models`](#byocinferencemodels), [`byoc.inference.chat`](#byocinferencechat), [`byoc.services.list`](#byocserviceslist), [`byoc.services.create`](#byocservicescreate), [`byoc.services.remove`](#byocservicesremove), [`byoc.requests.submit`](#byocrequestssubmit), [`byoc.requests.get`](#byocrequestsget)
 - [Market](#market): [`market.listings.browse`](#marketlistingsbrowse), [`market.resale.search`](#marketresalesearch), [`market.message.match`](#marketmessagematch), [`market.shortlists.read`](#marketshortlistsread), [`market.searches.save`](#marketsearchessave), [`market.deals.read`](#marketdealsread), [`market.deals.capture`](#marketdealscapture), [`market.deal.manage`](#marketdealmanage), [`market.sources.list`](#marketsourceslist), [`market.sources.read`](#marketsourcesread), [`market.sources.sync`](#marketsourcessync), [`market.mandates.create`](#marketmandatescreate), [`market.mandates.list`](#marketmandateslist), [`market.mandates.revoke`](#marketmandatesrevoke), [`market.counterparties.discover`](#marketcounterpartiesdiscover), [`market.negotiations.open`](#marketnegotiationsopen), [`market.negotiations.respond`](#marketnegotiationsrespond), [`market.negotiations.read`](#marketnegotiationsread), [`market.negotiations.confirm`](#marketnegotiationsconfirm), [`market.receipts.report`](#marketreceiptsreport), [`market.index.read`](#marketindexread), [`market.leads.discover`](#marketleadsdiscover), [`market.exchange.get`](#marketexchangeget), [`market.exchange.entitlement.get`](#marketexchangeentitlementget), [`market.board.get`](#marketboardget), [`market.desk.get`](#marketdeskget), [`market.searches.stop`](#marketsearchesstop), [`market.listings.publish`](#marketlistingspublish), [`market.listings.withdraw`](#marketlistingswithdraw), [`market.intros.request`](#marketintrosrequest), [`market.intros.decide`](#marketintrosdecide), [`market.channel_listings.respond`](#marketchannel_listingsrespond), [`market.channel_listings.decide`](#marketchannel_listingsdecide), [`market.desk.message`](#marketdeskmessage), [`market.brokerage.get`](#marketbrokerageget), [`market.terms.accept`](#markettermsaccept), [`market.mandates.pause`](#marketmandatespause), [`market.mandates.resume`](#marketmandatesresume), [`market.invoices.pay`](#marketinvoicespay), [`market.profile.get`](#marketprofileget), [`market.profile.update`](#marketprofileupdate), [`market.profile.reputation`](#marketprofilereputation), [`market.profile.sharing.get`](#marketprofilesharingget), [`market.profile.sharing.set`](#marketprofilesharingset), [`market.contacts.get`](#marketcontactsget), [`market.deal_sources.list`](#marketdeal_sourceslist), [`market.deal_sources.search`](#marketdeal_sourcessearch), [`market.deal_sources.add`](#marketdeal_sourcesadd), [`market.deal_sources.refresh`](#marketdeal_sourcesrefresh), [`market.deal_sources.remove`](#marketdeal_sourcesremove), [`market.team.get`](#marketteamget), [`market.team.manage`](#marketteammanage), [`market.outcomes.list`](#marketoutcomeslist), [`market.outcomes.record`](#marketoutcomesrecord), [`market.intro_messages.list`](#marketintro_messageslist), [`market.intro_messages.send`](#marketintro_messagessend), [`market.intros.slack`](#marketintrosslack), [`market.infrastructure.get`](#marketinfrastructureget), [`market.infrastructure.manage`](#marketinfrastructuremanage), [`market.weeks.list`](#marketweekslist), [`market.weeks.calendar`](#marketweekscalendar), [`market.weeks.manage`](#marketweeksmanage), [`market.channels.get`](#marketchannelsget), [`market.channels.manage`](#marketchannelsmanage), [`market.agent_grants.list`](#marketagent_grantslist), [`market.agent_grants.create`](#marketagent_grantscreate), [`market.agent_grants.update`](#marketagent_grantsupdate), [`market.agent_grants.revoke`](#marketagent_grantsrevoke), [`market.account.get`](#marketaccountget), [`market.account.manage`](#marketaccountmanage), [`market.screening.status`](#marketscreeningstatus), [`market.screening.check`](#marketscreeningcheck), [`market.chat_briefs.open`](#marketchat_briefsopen), [`market.broker.ask`](#marketbrokerask), [`market.exchange.order`](#marketexchangeorder)
+- [Helix (verified kernels)](#helix-verified-kernels): [`helix.verify`](#helixverify), [`helix.run`](#helixrun)
 - [Inference (planned)](#inference-planned): [`inference.chat`](#inferencechat)
 - [Training (planned)](#training-planned): [`training.create`](#trainingcreate)
 - [Reinforcement learning (planned)](#reinforcement-learning-planned): [`rl.create`](#rlcreate)
@@ -45,7 +46,7 @@ Create a sandbox.
 
 | Field | Type | Required | Description | Constraints |
 |---|---|---|---|---|
-| `template` | `string` | no | 'base' (default), or a snapshot ID this workspace made. | max length 69; pattern `^(base\\|snap-[a-f0-9]{16,64})$` |
+| `template` | `string` | no | 'base' (default), 'helix' (base with the Helix toolchain: helix, Z3), or a snapshot ID this workspace made. | max length 69; pattern `^(base\\|helix\\|snap-[a-f0-9]{16,64})$` |
 | `timeout_seconds` | `integer` | no | Seconds it may run before it ends by itself. Default 300. | ≥ 1; ≤ 86400 |
 
 Returns: a JSON object.
@@ -3373,6 +3374,62 @@ Place a bid or ask on the continuous GPU exchange.
 | `quantity` | `integer` | yes |  | ≥ 1; ≤ 512 |
 | `hours` | `integer` | no |  | ≥ 1; ≤ 2160 |
 | `rate_usd` | `number` | no |  | ≥ 0; ≤ 100000 |
+
+Returns: a JSON object.
+
+## Helix (verified kernels)
+
+### `helix.verify`
+
+Check a Helix kernel's contracts with Z3 and report each clause (VERIFIED, CHECKED or UNSUPPORTED).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/helix/verify` |
+| MCP tool | `helix_verify` |
+| CLI | `nodus helix verify --source <source>` |
+| TypeScript / JavaScript | `await nodus.helix.verify({ ... })` |
+| Python | `nodus.helix.verify(source=...)` |
+| Rust | `nodus.helix().verify(HelixVerifyInput { .. }).await?` |
+| Go | `c.Helix.Verify(ctx, nodus.HelixVerifyInput{ ... })` |
+| Scope | `sandbox:write` |
+| Billed | yes |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `source` | `string` | yes | The Helix program (.hx source). | max length 262144; pattern `\S` |
+| `entry` | `string` | no | A function to call after the program: appends print(entry(args)). | max length 64; pattern `^[A-Za-z_][A-Za-z0-9_]{0,63}$` |
+| `args` | `string` | no | Helix arguments for entry, one line, e.g. '[1.0, 2.0], [3.0, 4.0], 2'. | max length 65536; pattern `^[^\r\n]*$` |
+
+Returns: a JSON object.
+
+### `helix.run`
+
+Verify a Helix kernel, then run it and return its stdout, stderr and exit code; refused before any run if a call may break a contract.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/helix/run` |
+| MCP tool | `helix_run` |
+| CLI | `nodus helix run --source <source>` |
+| TypeScript / JavaScript | `await nodus.helix.run({ ... })` |
+| Python | `nodus.helix.run(source=...)` |
+| Rust | `nodus.helix().run(HelixRunInput { .. }).await?` |
+| Go | `c.Helix.Run(ctx, nodus.HelixRunInput{ ... })` |
+| Scope | `sandbox:write` |
+| Billed | yes |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `source` | `string` | yes | The Helix program (.hx source). | max length 262144; pattern `\S` |
+| `entry` | `string` | no | A function to call after the program: appends print(entry(args)). | max length 64; pattern `^[A-Za-z_][A-Za-z0-9_]{0,63}$` |
+| `args` | `string` | no | Helix arguments for entry, one line, e.g. '[1.0, 2.0], [3.0, 4.0], 2'. | max length 65536; pattern `^[^\r\n]*$` |
+| `engine` | `string` | no | 'eval' (the evaluator, default) or 'vm' (the bytecode VM). | one of `eval`, `vm` |
+| `max_steps` | `integer` | no | Step budget for the run (helix default 50000000). | ≥ 1; ≤ 10000000000 |
+| `timeout_seconds` | `integer` | no | Stop the run after this long. Default 30. | ≥ 1; ≤ 50 |
+| `allow_checked` | `boolean` | no | Run even when Z3 found a counterexample to a call's requires clause; the runtime check stays on. |  |
 
 Returns: a JSON object.
 

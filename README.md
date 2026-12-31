@@ -1,6 +1,6 @@
 # Nodus Compute SDKs
 
-Official SDKs and CLI for [Nodus Compute](https://nodus-compute.ai): sandboxes (isolated Linux microVMs for agents and code execution), GPU workspaces, BYOCloud, the GPU Market, billing and API keys, from one API.
+Official SDKs and CLI for [Nodus Compute](https://nodus-compute.ai): sandboxes (isolated Linux microVMs for agents and code execution), GPU workspaces, BYOCloud, the GPU Market, billing and API keys, from one API. [Helix](https://github.com/nodus-compute/nodus-helix) kernels, with their contracts checked by Z3, run on Nodus from every SDK and the CLI.
 
 | Language | Package | Directory |
 |---|---|---|
@@ -9,6 +9,7 @@ Official SDKs and CLI for [Nodus Compute](https://nodus-compute.ai): sandboxes (
 | Rust | `nodus-compute` (async `Client` and `BlockingClient`) | [`rust/`](rust) |
 | Go | `github.com/nodus-compute/sdk/go/v2` (`net/http` only) | [`go/`](go) |
 | CLI | `nodus` (Rust binary) | [`cli/`](cli) |
+| Helix | `.hx` kernels, verified and run on Nodus through any of the above (`helix.verify`, `helix.run`) | [`docs/helix.md`](docs/helix.md) |
 
 Every SDK, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP server](https://github.com/nodus-compute/mcp) are generated from one catalog of operations, so an operation has the same name, inputs and errors everywhere. See [catalog/VERSION](catalog/VERSION) for the catalog version this checkout was generated from.
 
@@ -145,6 +146,21 @@ nodus sandbox create --help    # the fields of one operation
 
 Output is JSON on stdout. Errors are the API's error JSON on stderr, with exit code 1 (2 for usage errors). See [docs/cli.md](docs/cli.md).
 
+### Helix
+
+Send a [Helix](https://github.com/nodus-compute/nodus-helix) kernel and get its verification report and output back. Nodus checks the contracts with Z3, runs the kernel in a fresh sandbox and ends the sandbox. A call that may break a contract is refused before anything runs.
+
+```sh
+nodus helix run dot.hx            # the CLI reads the file: "stdout": "70.0\n"
+```
+
+```python
+r = nodus.helix.run(source=open("dot.hx").read())
+print(r["stdout"], r["verify"]["summary"])
+```
+
+See [docs/helix.md](docs/helix.md) for every SDK, MCP, inputs, results and the contract refusal.
+
 ### REST
 
 Every operation is also a plain HTTPS call:
@@ -167,6 +183,7 @@ curl -s https://api.nodus-compute.ai/v1/sandboxes -H "Authorization: Bearer $NOD
 | [Market](docs/market.md) | GPU listings, resale matching, deals, agent mandates and negotiation |
 | [Billing](docs/billing.md) | Balance, holds and charges |
 | [API keys](docs/keys.md) | Listing, creating with scopes, and revoking keys |
+| [Helix](docs/helix.md) | Verify and run Helix kernels (Z3-checked contracts) on Nodus from every SDK, the CLI, REST and MCP |
 | [Planned areas](docs/planned.md) | Inference, training, RL and exchange orders: in the API today, answering `501` until they ship |
 | [CLI](docs/cli.md) | The `nodus` command |
 | [OpenAPI](https://api.nodus-compute.ai/v1/openapi.json) | The live OpenAPI 3.1 spec |

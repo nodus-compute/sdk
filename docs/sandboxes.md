@@ -8,7 +8,7 @@ Every operation below is in each SDK, the CLI, REST and MCP; see the [operations
 
 | Step | Operation | Notes |
 |---|---|---|
-| Create | `sandbox.create` | `template`: `base` (default) or a snapshot ID. `timeout_seconds`: how long it may run, default 300 (5 minutes). Returns the sandbox, including `sandboxID`. |
+| Create | `sandbox.create` | `template`: `base` (default), `helix` (base plus [Helix](helix.md) and Z3), or a snapshot ID. `timeout_seconds`: how long it may run, default 300 (5 minutes). Returns the sandbox, including `sandboxID`. |
 | Inspect | `sandbox.get`, `sandbox.list` | `list` returns this workspace's running and paused sandboxes. |
 | Extend | `sandbox.set_timeout` | The sandbox ends `timeout_seconds` from now, within 24 hours of its start. |
 | Pause / resume | `sandbox.pause`, `sandbox.resume` | Paused sandboxes are free. `memory: false` keeps only the filesystem. |

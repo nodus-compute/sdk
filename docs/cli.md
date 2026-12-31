@@ -24,11 +24,13 @@ nodus sandbox read_file --sandbox-id <id> --path /tmp/a.txt
 nodus sandbox kill --sandbox-id <id>
 nodus gpu offers list --json '{"model":"H100","count":2}'
 nodus billing get
+nodus helix run dot.hx                            # verify and run a Helix kernel
 ```
 
 - Field `snake_case` becomes flag `--kebab-case` (`timeout_seconds` → `--timeout-seconds`).
 - Arrays take repeated flags or a JSON array; objects take JSON; booleans take no value or `true`/`false`.
 - `--json '{...}'` passes several fields at once; flags override it.
+- `nodus helix verify` and `nodus helix run` take a file as their one argument and send its contents as `--source`: `nodus helix run dot.hx --engine vm`. The file comes before the flags. See [Helix](helix.md).
 
 ## Output and exit codes
 
