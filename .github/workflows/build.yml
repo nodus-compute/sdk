@@ -34,12 +34,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.13"]
+        python: ["3.8", "3.13"]   # the oldest supported and the newest
+    container: python:${{ matrix.python }}-slim
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
       - name: Compile
         run: python -m py_compile python/nodus_compute/*.py examples/python/quickstart.py
       - name: Build the package and import it
