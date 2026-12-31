@@ -7,12 +7,20 @@ Official SDKs and CLI for [Nodus Compute](https://nodus-compute.ai): sandboxes (
 | TypeScript / JavaScript | `@nodus-compute/sdk` (ESM, CommonJS and `.d.ts`) | [`ts/`](ts) |
 | Python | `nodus-compute` (standard library only, Python 3.8+) | [`python/`](python) |
 | Rust | `nodus-compute` (async `Client` and `BlockingClient`) | [`rust/`](rust) |
-| Go | `github.com/nodus-compute/sdk/go` (`net/http` only) | [`go/`](go) |
+| Go | `github.com/nodus-compute/sdk/go/v2` (`net/http` only) | [`go/`](go) |
 | CLI | `nodus` (Rust binary) | [`cli/`](cli) |
 
 Every SDK, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP server](https://github.com/nodus-compute/mcp) are generated from one catalog of operations, so an operation has the same name, inputs and errors everywhere. See [catalog/VERSION](catalog/VERSION) for the catalog version this checkout was generated from.
 
-> The packages are not on npm, PyPI or crates.io yet. Until they are, install from this repository as shown below.
+```sh
+pip install nodus-compute            # Python
+npm install @nodus-compute/sdk       # TypeScript / JavaScript
+cargo add nodus-compute              # Rust
+go get github.com/nodus-compute/sdk/go/v2
+cargo install nodus-cli              # the `nodus` CLI
+```
+
+> Version 2 replaces the older `nodus-compute` 1.x Python SDK. Pin `nodus-compute<2` if you still need it.
 
 ## Get an API key
 
@@ -33,8 +41,7 @@ Each example creates a sandbox, runs a command, writes and reads a file, and kil
 ### TypeScript / JavaScript
 
 ```sh
-git clone https://github.com/nodus-compute/sdk && cd sdk/ts && npm install && npm run build
-npm install /path/to/sdk/ts   # in your project
+npm install @nodus-compute/sdk
 ```
 
 ```ts
@@ -61,7 +68,7 @@ Plain JavaScript works the same with no build step: `import { Nodus } from '@nod
 ### Python
 
 ```sh
-pip install "git+https://github.com/nodus-compute/sdk#subdirectory=python"
+pip install nodus-compute
 ```
 
 ```python
@@ -84,12 +91,9 @@ finally:
 
 ### Rust
 
-```toml
-[dependencies]
-nodus-compute = { git = "https://github.com/nodus-compute/sdk" }
+```sh
+cargo add nodus-compute
 ```
-
-Cargo finds the `nodus-compute` package inside the repository by name.
 
 ```rust
 use nodus_compute::*;
@@ -112,11 +116,11 @@ The async `Client` has the same methods (`Client::from_env()?.sandbox().create(.
 ### Go
 
 ```sh
-go get github.com/nodus-compute/sdk/go
+go get github.com/nodus-compute/sdk/go/v2
 ```
 
 ```go
-import nodus "github.com/nodus-compute/sdk/go"
+import nodus "github.com/nodus-compute/sdk/go/v2"
 
 c := nodus.NewClient() // NODUS_API_KEY, NODUS_API_URL
 sbx, err := c.Sandbox.Create(ctx, nodus.SandboxCreateInput{Template: nodus.Ptr("base"), TimeoutSeconds: nodus.Ptr(int64(300))})
@@ -131,7 +135,7 @@ if errors.As(err, &ne) { fmt.Println(ne.Status, ne.Code, ne.Message, ne.Retryabl
 ### CLI
 
 ```sh
-cargo install --git https://github.com/nodus-compute/sdk nodus-cli   # installs `nodus`
+cargo install nodus-cli   # installs `nodus`
 nodus sandbox create --template base --timeout-seconds 300
 nodus sandbox run_command --sandbox-id <id> --command 'ls -la /tmp'
 nodus sandbox kill --sandbox-id <id>
@@ -182,7 +186,7 @@ examples/                         one runnable quickstart per language
 
 ## Status
 
-Version `0.1.0`. The API is stable for the operations marked `live` in the [operations reference](docs/operations.md); `planned` operations are listed so clients can be written against them, and answer `501 not_implemented` for now. Service status: [status.nodus-compute.ai](https://status.nodus-compute.ai).
+Version `2.0.0`. The API is stable for the operations marked `live` in the [operations reference](docs/operations.md); `planned` operations are listed so clients can be written against them, and answer `501 not_implemented` for now. Service status: [status.nodus-compute.ai](https://status.nodus-compute.ai).
 
 ## Contributing, security and license
 

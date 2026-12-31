@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	nodus "github.com/nodus-compute/sdk/go"
+	nodus "github.com/nodus-compute/sdk/go/v2"
 )
 
 func main() {

@@ -1,13 +1,25 @@
 {
   "name": "@nodus-compute/sdk",
-  "version": "0.1.0",
-  "description": "Nodus Compute SDK for TypeScript and JavaScript",
+  "version": "2.0.0",
+  "description": "Official Nodus Compute SDK for TypeScript and JavaScript: sandboxes, GPU workspaces, BYOCloud, the GPU Market and billing",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nodus-compute/sdk.git",
     "directory": "ts"
   },
+  "homepage": "https://github.com/nodus-compute/sdk/tree/main/ts#readme",
+  "bugs": "https://github.com/nodus-compute/sdk/issues",
+  "keywords": [
+    "nodus",
+    "nodus-compute",
+    "sandbox",
+    "microvm",
+    "gpu",
+    "agents",
+    "code-execution",
+    "sdk"
+  ],
   "type": "module",
   "sideEffects": false,
   "main": "./dist/cjs/index.js",
@@ -38,5 +50,5 @@
   "devDependencies": {
     "typescript": "^5.9.0"
   },
-  "nodusCatalog": "sha256:056843b4b47a85a0b50e6d382e14296eaa691d992d3e6224a5df73825f299c93"
+  "nodusCatalog": "sha256:22a8b4dc67c621597a5bdb14ae6819adee7441355b9bb6c2bf13da19feeabfd4"
 }

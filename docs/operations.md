@@ -1,7 +1,7 @@
-<!-- Generated from the Nodus catalog sha256:056843b4b47a85a0b50e6d382e14296eaa691d992d3e6224a5df73825f299c93. DO NOT EDIT. -->
+<!-- Generated from the Nodus catalog sha256:22a8b4dc67c621597a5bdb14ae6819adee7441355b9bb6c2bf13da19feeabfd4. DO NOT EDIT. -->
 # Operations reference
 
-Every operation of the Nodus API, generated from the catalog that also generates the SDKs, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP](https://github.com/nodus-compute/mcp) tools. Catalog version `2026-12-30`, 67 operations, SDK version `0.1.0`.
+Every operation of the Nodus API, generated from the catalog that also generates the SDKs, the CLI, the [OpenAPI spec](https://api.nodus-compute.ai/v1/openapi.json) and the [Remote MCP](https://github.com/nodus-compute/mcp) tools. Catalog version `2026-12-30`, 137 operations, SDK version `2.0.0`.
 
 Each operation has one name in every access point:
 
@@ -15,11 +15,11 @@ Each operation has one name in every access point:
 ## Contents
 
 - [Sandboxes](#sandboxes): [`sandbox.create`](#sandboxcreate), [`sandbox.list`](#sandboxlist), [`sandbox.get`](#sandboxget), [`sandbox.kill`](#sandboxkill), [`sandbox.pause`](#sandboxpause), [`sandbox.resume`](#sandboxresume), [`sandbox.set_timeout`](#sandboxset_timeout), [`sandbox.run_command`](#sandboxrun_command), [`sandbox.write_file`](#sandboxwrite_file), [`sandbox.read_file`](#sandboxread_file), [`sandbox.get_preview_url`](#sandboxget_preview_url), [`sandbox.snapshot.create`](#sandboxsnapshotcreate), [`sandbox.snapshot.list`](#sandboxsnapshotlist), [`sandbox.snapshot.delete`](#sandboxsnapshotdelete)
-- [GPU workspaces](#gpu-workspaces): [`gpu.offers.list`](#gpuofferslist), [`gpu.workspace.get`](#gpuworkspaceget), [`gpu.instances.list`](#gpuinstanceslist), [`gpu.launch`](#gpulaunch), [`gpu.instance.action`](#gpuinstanceaction), [`gpu.jobs.list`](#gpujobslist), [`gpu.job.action`](#gpujobaction)
-- [Billing](#billing): [`billing.get`](#billingget)
+- [GPU workspaces](#gpu-workspaces): [`gpu.offers.list`](#gpuofferslist), [`gpu.workspace.get`](#gpuworkspaceget), [`gpu.instances.list`](#gpuinstanceslist), [`gpu.launch`](#gpulaunch), [`gpu.instance.action`](#gpuinstanceaction), [`gpu.jobs.list`](#gpujobslist), [`gpu.job.action`](#gpujobaction), [`gpu.jobs.launch`](#gpujobslaunch), [`gpu.watches.create`](#gpuwatchescreate), [`gpu.volumes.list`](#gpuvolumeslist), [`gpu.volumes.grant`](#gpuvolumesgrant), [`gpu.volumes.revoke`](#gpuvolumesrevoke), [`gpu.setups.list`](#gpusetupslist), [`gpu.setups.get`](#gpusetupsget), [`gpu.setups.save`](#gpusetupssave), [`gpu.setups.delete`](#gpusetupsdelete), [`gpu.ssh_key.set`](#gpussh_keyset), [`gpu.ssh_key.remove`](#gpussh_keyremove)
+- [Billing](#billing): [`billing.get`](#billingget), [`billing.checkout`](#billingcheckout), [`billing.card.setup`](#billingcardsetup), [`billing.card.remove`](#billingcardremove), [`billing.auto_topup.set`](#billingauto_topupset)
 - [API keys](#api-keys): [`keys.list`](#keyslist), [`keys.create`](#keyscreate), [`keys.revoke`](#keysrevoke)
-- [BYOCloud (your own cloud accounts)](#byocloud-your-own-cloud-accounts): [`byoc.get`](#byocget), [`byoc.inventory`](#byocinventory), [`byoc.jobs.list`](#byocjobslist), [`byoc.jobs.plan`](#byocjobsplan), [`byoc.jobs.queue`](#byocjobsqueue), [`byoc.jobs.cancel`](#byocjobscancel), [`byoc.jobs.history`](#byocjobshistory), [`byoc.models.list`](#byocmodelslist), [`byoc.models.enable`](#byocmodelsenable), [`byoc.models.disable`](#byocmodelsdisable), [`byoc.offer.save`](#byocoffersave), [`byoc.offer.clear`](#byocofferclear), [`byoc.inference.models`](#byocinferencemodels), [`byoc.inference.chat`](#byocinferencechat)
-- [Market](#market): [`market.listings.browse`](#marketlistingsbrowse), [`market.resale.search`](#marketresalesearch), [`market.message.match`](#marketmessagematch), [`market.shortlists.read`](#marketshortlistsread), [`market.searches.save`](#marketsearchessave), [`market.deals.read`](#marketdealsread), [`market.deals.capture`](#marketdealscapture), [`market.deal.manage`](#marketdealmanage), [`market.sources.list`](#marketsourceslist), [`market.sources.read`](#marketsourcesread), [`market.sources.sync`](#marketsourcessync), [`market.mandates.create`](#marketmandatescreate), [`market.mandates.list`](#marketmandateslist), [`market.mandates.revoke`](#marketmandatesrevoke), [`market.counterparties.discover`](#marketcounterpartiesdiscover), [`market.negotiations.open`](#marketnegotiationsopen), [`market.negotiations.respond`](#marketnegotiationsrespond), [`market.negotiations.read`](#marketnegotiationsread), [`market.negotiations.confirm`](#marketnegotiationsconfirm), [`market.receipts.report`](#marketreceiptsreport), [`market.index.read`](#marketindexread), [`market.leads.discover`](#marketleadsdiscover), [`market.exchange.get`](#marketexchangeget), [`market.exchange.entitlement.get`](#marketexchangeentitlementget), [`market.exchange.order`](#marketexchangeorder)
+- [BYOCloud (your own cloud accounts)](#byocloud-your-own-cloud-accounts): [`byoc.get`](#byocget), [`byoc.inventory`](#byocinventory), [`byoc.jobs.list`](#byocjobslist), [`byoc.jobs.plan`](#byocjobsplan), [`byoc.jobs.queue`](#byocjobsqueue), [`byoc.jobs.cancel`](#byocjobscancel), [`byoc.jobs.history`](#byocjobshistory), [`byoc.models.list`](#byocmodelslist), [`byoc.models.enable`](#byocmodelsenable), [`byoc.models.disable`](#byocmodelsdisable), [`byoc.offer.save`](#byocoffersave), [`byoc.offer.clear`](#byocofferclear), [`byoc.inference.models`](#byocinferencemodels), [`byoc.inference.chat`](#byocinferencechat), [`byoc.services.list`](#byocserviceslist), [`byoc.services.create`](#byocservicescreate), [`byoc.services.remove`](#byocservicesremove), [`byoc.requests.submit`](#byocrequestssubmit), [`byoc.requests.get`](#byocrequestsget)
+- [Market](#market): [`market.listings.browse`](#marketlistingsbrowse), [`market.resale.search`](#marketresalesearch), [`market.message.match`](#marketmessagematch), [`market.shortlists.read`](#marketshortlistsread), [`market.searches.save`](#marketsearchessave), [`market.deals.read`](#marketdealsread), [`market.deals.capture`](#marketdealscapture), [`market.deal.manage`](#marketdealmanage), [`market.sources.list`](#marketsourceslist), [`market.sources.read`](#marketsourcesread), [`market.sources.sync`](#marketsourcessync), [`market.mandates.create`](#marketmandatescreate), [`market.mandates.list`](#marketmandateslist), [`market.mandates.revoke`](#marketmandatesrevoke), [`market.counterparties.discover`](#marketcounterpartiesdiscover), [`market.negotiations.open`](#marketnegotiationsopen), [`market.negotiations.respond`](#marketnegotiationsrespond), [`market.negotiations.read`](#marketnegotiationsread), [`market.negotiations.confirm`](#marketnegotiationsconfirm), [`market.receipts.report`](#marketreceiptsreport), [`market.index.read`](#marketindexread), [`market.leads.discover`](#marketleadsdiscover), [`market.exchange.get`](#marketexchangeget), [`market.exchange.entitlement.get`](#marketexchangeentitlementget), [`market.board.get`](#marketboardget), [`market.desk.get`](#marketdeskget), [`market.searches.stop`](#marketsearchesstop), [`market.listings.publish`](#marketlistingspublish), [`market.listings.withdraw`](#marketlistingswithdraw), [`market.intros.request`](#marketintrosrequest), [`market.intros.decide`](#marketintrosdecide), [`market.channel_listings.respond`](#marketchannel_listingsrespond), [`market.channel_listings.decide`](#marketchannel_listingsdecide), [`market.desk.message`](#marketdeskmessage), [`market.brokerage.get`](#marketbrokerageget), [`market.terms.accept`](#markettermsaccept), [`market.mandates.pause`](#marketmandatespause), [`market.mandates.resume`](#marketmandatesresume), [`market.invoices.pay`](#marketinvoicespay), [`market.profile.get`](#marketprofileget), [`market.profile.update`](#marketprofileupdate), [`market.profile.reputation`](#marketprofilereputation), [`market.profile.sharing.get`](#marketprofilesharingget), [`market.profile.sharing.set`](#marketprofilesharingset), [`market.contacts.get`](#marketcontactsget), [`market.deal_sources.list`](#marketdeal_sourceslist), [`market.deal_sources.search`](#marketdeal_sourcessearch), [`market.deal_sources.add`](#marketdeal_sourcesadd), [`market.deal_sources.refresh`](#marketdeal_sourcesrefresh), [`market.deal_sources.remove`](#marketdeal_sourcesremove), [`market.team.get`](#marketteamget), [`market.team.manage`](#marketteammanage), [`market.outcomes.list`](#marketoutcomeslist), [`market.outcomes.record`](#marketoutcomesrecord), [`market.intro_messages.list`](#marketintro_messageslist), [`market.intro_messages.send`](#marketintro_messagessend), [`market.intros.slack`](#marketintrosslack), [`market.infrastructure.get`](#marketinfrastructureget), [`market.infrastructure.manage`](#marketinfrastructuremanage), [`market.weeks.list`](#marketweekslist), [`market.weeks.calendar`](#marketweekscalendar), [`market.weeks.manage`](#marketweeksmanage), [`market.channels.get`](#marketchannelsget), [`market.channels.manage`](#marketchannelsmanage), [`market.agent_grants.list`](#marketagent_grantslist), [`market.agent_grants.create`](#marketagent_grantscreate), [`market.agent_grants.update`](#marketagent_grantsupdate), [`market.agent_grants.revoke`](#marketagent_grantsrevoke), [`market.account.get`](#marketaccountget), [`market.account.manage`](#marketaccountmanage), [`market.screening.status`](#marketscreeningstatus), [`market.screening.check`](#marketscreeningcheck), [`market.chat_briefs.open`](#marketchat_briefsopen), [`market.broker.ask`](#marketbrokerask), [`market.exchange.order`](#marketexchangeorder)
 - [Inference (planned)](#inference-planned): [`inference.chat`](#inferencechat)
 - [Training (planned)](#training-planned): [`training.create`](#trainingcreate)
 - [Reinforcement learning (planned)](#reinforcement-learning-planned): [`rl.create`](#rlcreate)
@@ -491,7 +491,8 @@ Start, stop or terminate a GPU instance.
 | Field | Type | Required | Description | Constraints |
 |---|---|---|---|---|
 | `instance_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
-| `action` | `string` | yes |  | one of `start`, `stop`, `terminate` |
+| `action` | `string` | yes | force: end a managed workspace without saving (needs confirm_loss). cancel: cancel a launch that is still waiting for capacity. | one of `start`, `stop`, `terminate`, `force`, `cancel` |
+| `confirm_loss` | `boolean` | no | force: confirm that unsaved work is lost. |  |
 
 Returns: a JSON object.
 
@@ -543,6 +544,293 @@ Cancel or move a managed GPU job, or remove a capacity watch.
 
 Returns: a JSON object.
 
+### `gpu.jobs.launch`
+
+Launch a managed GPU job on a project volume (checkpointed, restartable, moves between suppliers).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/gpu/jobs` |
+| MCP tool | `gpu_jobs_launch` |
+| CLI | `nodus gpu jobs launch --request-id <request_id> --name <name> --volume <volume> --gpu <gpu> --count <count> --vram <vram> --kind <kind> --disk <disk> --included-disk <included_disk> --location <location> --max-total <max_total> --hours <hours> --idle <idle> --ssh-revision <ssh_revision> --minimum-cents <minimum_cents> --approved <approved>` |
+| TypeScript / JavaScript | `await nodus.gpu.jobsLaunch({ ... })` |
+| Python | `nodus.gpu.jobs_launch(request_id=..., name=..., volume=..., gpu=..., count=..., vram=..., kind=..., disk=..., included_disk=..., location=..., max_total=..., hours=..., idle=..., ssh_revision=..., minimum_cents=..., approved=...)` |
+| Rust | `nodus.gpu().jobs_launch(GpuJobsLaunchInput { .. }).await?` |
+| Go | `c.Gpu.JobsLaunch(ctx, nodus.GpuJobsLaunchInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | yes |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `request_id` | `string` | yes | A new UUID; repeating it returns the same job. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `name` | `string` | yes |  | max length 48; pattern `^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$` |
+| `volume` | `string` | yes | Project volume ID, as gpu.volumes.list shows it. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `gpu` | `string` | yes | GPU model, as gpu.offers.list names it. | max length 64; pattern `^[A-Za-z0-9 ._+()/-]{1,64}$` |
+| `count` | `integer` | yes | GPUs: 1, 2, 4 or 8. | ≥ 1; ≤ 8 |
+| `vram` | `number` | yes | GB per GPU, as the offer shows. | ≥ 0.001; ≤ 4096 |
+| `kind` | `string` | yes |  | one of `container`, `vm` |
+| `disk` | `integer` | yes | GB: 20, 50, 100, 200 or 500. | ≥ 20; ≤ 500 |
+| `included_disk` | `integer` | yes | The offer's included disk (at least disk). | ≥ 20; ≤ 16384 |
+| `location` | `string` | yes |  | max length 150; pattern `\S` |
+| `max_total` | `number` | yes | Most you will pay per hour, in dollars. | ≥ 0.000001; ≤ 100000 |
+| `hours` | `number` | yes | Time limit in hours. | ≥ 0.01; ≤ 168 |
+| `idle` | `integer` | yes | Minutes idle before it stops: 0, 15, 30, 60 or 120. | ≥ 0; ≤ 120 |
+| `model` | `string` | no | Model the health check calls (with probe_kind chat or embedding). | max length 120; pattern `^[A-Za-z0-9._/-]{0,120}$` |
+| `startup` | `string` | no | A .py or .sh script relative to the project directory, run at start. | max length 240 |
+| `probe_kind` | `string` | no |  | one of `completion`, `chat`, `embedding` |
+| `managed_image` | `string` | no | An approved runtime image from gpu.workspace.get managedImages. | max length 255 |
+| `end_on_exit` | `boolean` | no | End the job when the startup script exits. |  |
+| `recover` | `boolean` | no | Restart from the last checkpoint after a supplier failure. |  |
+| `recover_stalled` | `boolean` | no | With recover: also restart when checkpoint progress stalls. |  |
+| `train` | `boolean` | no | Run the managed training entry point. |  |
+| `roam` | `boolean` | no | Allow any location with the same hardware. |  |
+| `ssh_revision` | `string` | yes | The SSH key revision gpu.workspace.get shows. | max length 64 |
+| `minimum_cents` | `integer` | yes | The managed minimum charge gpu.workspace.get shows (managedMinimumCents); confirms it. | ≥ 0; ≤ 100000 |
+| `approved` | `boolean` | yes | Must be true: approve the hold for max_total x hours. |  |
+
+Returns: a JSON object.
+
+### `gpu.watches.create`
+
+Watch for capacity: be told when an offer with this hardware fits the rate (at most 10 watches).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/gpu/watches` |
+| MCP tool | `gpu_watches_create` |
+| CLI | `nodus gpu watches create --gpu <gpu> --count <count> --vram <vram> --kind <kind> --disk <disk> --included-disk <included_disk> --location <location> --max-total <max_total>` |
+| TypeScript / JavaScript | `await nodus.gpu.watchesCreate({ ... })` |
+| Python | `nodus.gpu.watches_create(gpu=..., count=..., vram=..., kind=..., disk=..., included_disk=..., location=..., max_total=...)` |
+| Rust | `nodus.gpu().watches_create(GpuWatchesCreateInput { .. }).await?` |
+| Go | `c.Gpu.WatchesCreate(ctx, nodus.GpuWatchesCreateInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `gpu` | `string` | yes | GPU model, as gpu.offers.list names it. | max length 64; pattern `^[A-Za-z0-9 ._+()/-]{1,64}$` |
+| `count` | `integer` | yes | GPUs: 1, 2, 4 or 8. | ≥ 1; ≤ 8 |
+| `vram` | `number` | yes | GB per GPU, as the offer shows. | ≥ 0.001; ≤ 4096 |
+| `kind` | `string` | yes |  | one of `container`, `vm` |
+| `disk` | `integer` | yes | GB: 20, 50, 100, 200 or 500. | ≥ 20; ≤ 500 |
+| `included_disk` | `integer` | yes | The offer's included disk (at least disk). | ≥ 20; ≤ 16384 |
+| `location` | `string` | yes |  | max length 150; pattern `\S` |
+| `max_total` | `number` | yes | Most you will pay per hour, in dollars. | ≥ 0.000001; ≤ 100000 |
+
+Returns: a JSON object.
+
+### `gpu.volumes.list`
+
+This workspace's project volumes (checkpoint storage) and their latest checkpoint.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/gpu/volumes` |
+| MCP tool | `gpu_volumes_list` |
+| CLI | `nodus gpu volumes list` |
+| TypeScript / JavaScript | `await nodus.gpu.volumesList()` |
+| Python | `nodus.gpu.volumes_list()` |
+| Rust | `nodus.gpu().volumes_list(GpuVolumesListInput { .. }).await?` |
+| Go | `c.Gpu.VolumesList(ctx, nodus.GpuVolumesListInput{ ... })` |
+| Scope | `gpu:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `gpu.volumes.grant`
+
+Create a project volume, or renew its 24-hour checkpoint grant; the grant secret is shown once.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/gpu/volumes` |
+| MCP tool | `gpu_volumes_grant` |
+| CLI | `nodus gpu volumes grant --name <name>` |
+| TypeScript / JavaScript | `await nodus.gpu.volumesGrant({ ... })` |
+| Python | `nodus.gpu.volumes_grant(name=...)` |
+| Rust | `nodus.gpu().volumes_grant(GpuVolumesGrantInput { .. }).await?` |
+| Go | `c.Gpu.VolumesGrant(ctx, nodus.GpuVolumesGrantInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `name` | `string` | yes |  | max length 48; pattern `^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$` |
+
+Returns: a JSON object.
+
+### `gpu.volumes.revoke`
+
+Revoke a project volume's checkpoint grant (not while a job uses it).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/gpu/volumes/{volume_id}/revoke` |
+| MCP tool | `gpu_volumes_revoke` |
+| CLI | `nodus gpu volumes revoke --volume-id <volume_id>` |
+| TypeScript / JavaScript | `await nodus.gpu.volumesRevoke({ ... })` |
+| Python | `nodus.gpu.volumes_revoke(volume_id=...)` |
+| Rust | `nodus.gpu().volumes_revoke(GpuVolumesRevokeInput { .. }).await?` |
+| Go | `c.Gpu.VolumesRevoke(ctx, nodus.GpuVolumesRevokeInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `volume_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `gpu.setups.list`
+
+Saved launch setups.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/gpu/setups` |
+| MCP tool | `gpu_setups_list` |
+| CLI | `nodus gpu setups list` |
+| TypeScript / JavaScript | `await nodus.gpu.setupsList()` |
+| Python | `nodus.gpu.setups_list()` |
+| Rust | `nodus.gpu().setups_list(GpuSetupsListInput { .. }).await?` |
+| Go | `c.Gpu.SetupsList(ctx, nodus.GpuSetupsListInput{ ... })` |
+| Scope | `gpu:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `gpu.setups.get`
+
+One saved launch setup.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/gpu/setups/{setup_id}` |
+| MCP tool | `gpu_setups_get` |
+| CLI | `nodus gpu setups get --setup-id <setup_id>` |
+| TypeScript / JavaScript | `await nodus.gpu.setupsGet({ ... })` |
+| Python | `nodus.gpu.setups_get(setup_id=...)` |
+| Rust | `nodus.gpu().setups_get(GpuSetupsGetInput { .. }).await?` |
+| Go | `c.Gpu.SetupsGet(ctx, nodus.GpuSetupsGetInput{ ... })` |
+| Scope | `gpu:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `setup_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `gpu.setups.save`
+
+Save a launch setup, or replace one by its ID (at most 50).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/gpu/setups` |
+| MCP tool | `gpu_setups_save` |
+| CLI | `nodus gpu setups save --name <name> --gpu <gpu> --count <count> --vram <vram> --location <location> --kind <kind> --disk <disk> --hours <hours>` |
+| TypeScript / JavaScript | `await nodus.gpu.setupsSave({ ... })` |
+| Python | `nodus.gpu.setups_save(name=..., gpu=..., count=..., vram=..., location=..., kind=..., disk=..., hours=...)` |
+| Rust | `nodus.gpu().setups_save(GpuSetupsSaveInput { .. }).await?` |
+| Go | `c.Gpu.SetupsSave(ctx, nodus.GpuSetupsSaveInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `setup_id` | `string` | no | Replace this setup. Omit to add one. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `name` | `string` | yes |  | max length 48; pattern `^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$` |
+| `gpu` | `string` | yes |  | max length 100; pattern `\S` |
+| `count` | `integer` | yes | 1, 2, 4 or 8. | ≥ 1; ≤ 8 |
+| `vram` | `number` | yes |  | ≥ 0.001; ≤ 4096 |
+| `location` | `string` | yes |  | max length 150; pattern `\S` |
+| `kind` | `string` | yes |  | one of `container`, `vm` |
+| `disk` | `integer` | yes | GB: 20, 50, 100, 200 or 500. | ≥ 20; ≤ 500 |
+| `hours` | `number` | yes |  | ≥ 0.01; ≤ 168 |
+| `image` | `string` | no | Container image (containers only). | max length 255 |
+
+Returns: a JSON object.
+
+### `gpu.setups.delete`
+
+Delete a saved launch setup.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `DELETE /v1/gpu/setups/{setup_id}` |
+| MCP tool | `gpu_setups_delete` |
+| CLI | `nodus gpu setups delete --setup-id <setup_id>` |
+| TypeScript / JavaScript | `await nodus.gpu.setupsDelete({ ... })` |
+| Python | `nodus.gpu.setups_delete(setup_id=...)` |
+| Rust | `nodus.gpu().setups_delete(GpuSetupsDeleteInput { .. }).await?` |
+| Go | `c.Gpu.SetupsDelete(ctx, nodus.GpuSetupsDeleteInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `setup_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `gpu.ssh_key.set`
+
+Set the SSH public key installed on future launches (one OpenSSH Ed25519 key).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `PUT /v1/gpu/ssh-key` |
+| MCP tool | `gpu_ssh_key_set` |
+| CLI | `nodus gpu ssh_key set --public-key <public_key>` |
+| TypeScript / JavaScript | `await nodus.gpu.sshKeySet({ ... })` |
+| Python | `nodus.gpu.ssh_key_set(public_key=...)` |
+| Rust | `nodus.gpu().ssh_key_set(GpuSshKeySetInput { .. }).await?` |
+| Go | `c.Gpu.SshKeySet(ctx, nodus.GpuSshKeySetInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `public_key` | `string` | yes | The line from your .pub file, e.g. 'ssh-ed25519 AAAA... me@host'. | max length 400; pattern `^ssh-ed25519 ` |
+
+Returns: a JSON object.
+
+### `gpu.ssh_key.remove`
+
+Remove the SSH key.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `DELETE /v1/gpu/ssh-key` |
+| MCP tool | `gpu_ssh_key_remove` |
+| CLI | `nodus gpu ssh_key remove` |
+| TypeScript / JavaScript | `await nodus.gpu.sshKeyRemove()` |
+| Python | `nodus.gpu.ssh_key_remove()` |
+| Rust | `nodus.gpu().ssh_key_remove(GpuSshKeyRemoveInput { .. }).await?` |
+| Go | `c.Gpu.SshKeyRemove(ctx, nodus.GpuSshKeyRemoveInput{ ... })` |
+| Scope | `gpu:write` |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
 ## Billing
 
 ### `billing.get`
@@ -563,6 +851,97 @@ Balance, holds and recent charges across every product.
 | Billed | no |
 
 _No input fields._
+
+Returns: a JSON object.
+
+### `billing.checkout`
+
+Start a credit top-up: returns a Stripe Checkout URL to pay at.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/billing/checkout` |
+| MCP tool | `billing_checkout` |
+| CLI | `nodus billing checkout --cents <cents>` |
+| TypeScript / JavaScript | `await nodus.billing.checkout({ ... })` |
+| Python | `nodus.billing.checkout(cents=...)` |
+| Rust | `nodus.billing().checkout(BillingCheckoutInput { .. }).await?` |
+| Go | `c.Billing.Checkout(ctx, nodus.BillingCheckoutInput{ ... })` |
+| Scope | `billing:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `cents` | `integer` | yes | Amount in US cents, within the limits gpu.workspace.get shows (payments). | ≥ 50; ≤ 100000000 |
+| `save` | `boolean` | no | Save the card for automatic top-ups. |  |
+
+Returns: a JSON object.
+
+### `billing.card.setup`
+
+Save a card for usage and automatic top-ups: returns a Stripe Checkout URL.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/billing/card` |
+| MCP tool | `billing_card_setup` |
+| CLI | `nodus billing card setup` |
+| TypeScript / JavaScript | `await nodus.billing.cardSetup()` |
+| Python | `nodus.billing.card_setup()` |
+| Rust | `nodus.billing().card_setup(BillingCardSetupInput { .. }).await?` |
+| Go | `c.Billing.CardSetup(ctx, nodus.BillingCardSetupInput{ ... })` |
+| Scope | `billing:write` |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `billing.card.remove`
+
+Remove the saved card (only when nothing is owed); turns automatic top-ups off.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `DELETE /v1/billing/card` |
+| MCP tool | `billing_card_remove` |
+| CLI | `nodus billing card remove` |
+| TypeScript / JavaScript | `await nodus.billing.cardRemove()` |
+| Python | `nodus.billing.card_remove()` |
+| Rust | `nodus.billing().card_remove(BillingCardRemoveInput { .. }).await?` |
+| Go | `c.Billing.CardRemove(ctx, nodus.BillingCardRemoveInput{ ... })` |
+| Scope | `billing:write` |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `billing.auto_topup.set`
+
+Turn automatic top-ups on (charge the saved card when the balance falls below a threshold) or off.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `PUT /v1/billing/auto-topup` |
+| MCP tool | `billing_auto_topup_set` |
+| CLI | `nodus billing auto_topup set --enabled <enabled>` |
+| TypeScript / JavaScript | `await nodus.billing.autoTopupSet({ ... })` |
+| Python | `nodus.billing.auto_topup_set(enabled=...)` |
+| Rust | `nodus.billing().auto_topup_set(BillingAutoTopupSetInput { .. }).await?` |
+| Go | `c.Billing.AutoTopupSet(ctx, nodus.BillingAutoTopupSetInput{ ... })` |
+| Scope | `billing:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `enabled` | `boolean` | yes |  |  |
+| `threshold` | `integer` | no | enabled: top up when the balance falls below this many cents. | ≥ 100; ≤ 100000000 |
+| `amount` | `integer` | no | enabled: cents to add each time. | ≥ 50; ≤ 100000000 |
 
 Returns: a JSON object.
 
@@ -998,6 +1377,128 @@ Chat completion on a model in your own cloud (OpenAI-compatible, no streaming).
 | `seed` | `integer` | no |  | ≥ -9007199254740991; ≤ 9007199254740991 |
 | `stop` | `array<string>` | no |  | max 4 items |
 | `user` | `string` | no |  | max length 256 |
+
+Returns: a JSON object.
+
+### `byoc.services.list`
+
+Worker services, their machines and request counts.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/byoc/services` |
+| MCP tool | `byoc_services_list` |
+| CLI | `nodus byoc services list` |
+| TypeScript / JavaScript | `await nodus.byoc.servicesList()` |
+| Python | `nodus.byoc.services_list()` |
+| Rust | `nodus.byoc().services_list(ByocServicesListInput { .. }).await?` |
+| Go | `c.Byoc.ServicesList(ctx, nodus.ByocServicesListInput{ ... })` |
+| Scope | `byoc:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `byoc.services.create`
+
+Create a worker service; its worker secrets are shown once.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/byoc/services` |
+| MCP tool | `byoc_services_create` |
+| CLI | `nodus byoc services create --name <name> --approved <approved>` |
+| TypeScript / JavaScript | `await nodus.byoc.servicesCreate({ ... })` |
+| Python | `nodus.byoc.services_create(name=..., approved=...)` |
+| Rust | `nodus.byoc().services_create(ByocServicesCreateInput { .. }).await?` |
+| Go | `c.Byoc.ServicesCreate(ctx, nodus.ByocServicesCreateInput{ ... })` |
+| Scope | `byoc:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `name` | `string` | yes |  | max length 60; pattern `\S` |
+| `native` | `boolean` | no | One native worker with no standby. |  |
+| `approved` | `boolean` | yes | Must be true: approve worker access. |  |
+
+Returns: a JSON object.
+
+### `byoc.services.remove`
+
+Remove a worker service with its machines and requests.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `DELETE /v1/byoc/services/{service_id}` |
+| MCP tool | `byoc_services_remove` |
+| CLI | `nodus byoc services remove --service-id <service_id> --approved <approved>` |
+| TypeScript / JavaScript | `await nodus.byoc.servicesRemove({ ... })` |
+| Python | `nodus.byoc.services_remove(service_id=..., approved=...)` |
+| Rust | `nodus.byoc().services_remove(ByocServicesRemoveInput { .. }).await?` |
+| Go | `c.Byoc.ServicesRemove(ctx, nodus.ByocServicesRemoveInput{ ... })` |
+| Scope | `byoc:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `service_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `approved` | `boolean` | yes | Must be true. |  |
+
+Returns: a JSON object.
+
+### `byoc.requests.submit`
+
+Submit a request (JSON up to 8 KiB) to a worker service and wait up to 28 s for its result.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/byoc/services/{service_id}/requests` |
+| MCP tool | `byoc_requests_submit` |
+| CLI | `nodus byoc requests submit --service-id <service_id> --request-id <request_id> --input <input> --retry-safe <retry_safe>` |
+| TypeScript / JavaScript | `await nodus.byoc.requestsSubmit({ ... })` |
+| Python | `nodus.byoc.requests_submit(service_id=..., request_id=..., input=..., retry_safe=...)` |
+| Rust | `nodus.byoc().requests_submit(ByocRequestsSubmitInput { .. }).await?` |
+| Go | `c.Byoc.RequestsSubmit(ctx, nodus.ByocRequestsSubmitInput{ ... })` |
+| Scope | `byoc:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `service_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `request_id` | `string` | yes | A new UUID; resubmitting it returns the same request. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `input` | `map` | yes | The request your worker receives. |  |
+| `retry_safe` | `boolean` | yes | Must be true: the work is safe to repeat. |  |
+| `wait_seconds` | `integer` | no |  | ≥ 0; ≤ 28 |
+
+Returns: a JSON object.
+
+### `byoc.requests.get`
+
+A request's state and result, waiting up to 28 s while it runs.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/byoc/services/{service_id}/requests/{request_id}` |
+| MCP tool | `byoc_requests_get` |
+| CLI | `nodus byoc requests get --service-id <service_id> --request-id <request_id>` |
+| TypeScript / JavaScript | `await nodus.byoc.requestsGet({ ... })` |
+| Python | `nodus.byoc.requests_get(service_id=..., request_id=...)` |
+| Rust | `nodus.byoc().requests_get(ByocRequestsGetInput { .. }).await?` |
+| Go | `c.Byoc.RequestsGet(ctx, nodus.ByocRequestsGetInput{ ... })` |
+| Scope | `byoc:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `service_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `request_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `wait_seconds` | `integer` | no |  | ≥ 0; ≤ 28 |
 
 Returns: a JSON object.
 
@@ -1606,6 +2107,1243 @@ One exchange entitlement.
 | Field | Type | Required | Description | Constraints |
 |---|---|---|---|---|
 | `entitlement_id` (path) | `string` | yes |  | max length 80; pattern `^[A-Za-z0-9_-]{1,80}$` |
+
+Returns: a JSON object.
+
+### `market.board.get`
+
+The public market board: live anonymous requests and offers.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/board` |
+| MCP tool | `market_board_get` |
+| CLI | `nodus market board get` |
+| TypeScript / JavaScript | `await nodus.market.boardGet()` |
+| Python | `nodus.market.board_get()` |
+| Rust | `nodus.market().board_get(MarketBoardGetInput { .. }).await?` |
+| Go | `c.Market.BoardGet(ctx, nodus.MarketBoardGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `market.desk.get`
+
+This desk's listings, matches, saved searches, deals and introductions (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/desk` |
+| MCP tool | `market_desk_get` |
+| CLI | `nodus market desk get --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.deskGet({ ... })` |
+| Python | `nodus.market.desk_get(side=...)` |
+| Rust | `nodus.market().desk_get(MarketDeskGetInput { .. }).await?` |
+| Go | `c.Market.DeskGet(ctx, nodus.MarketDeskGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `partial_searches` | `boolean` | no | Include saved searches with only some terms. |  |
+
+Returns: a JSON object.
+
+### `market.searches.stop`
+
+Stop a saved search.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/searches/{search_id}/stop` |
+| MCP tool | `market_searches_stop` |
+| CLI | `nodus market searches stop --search-id <search_id> --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.searchesStop({ ... })` |
+| Python | `nodus.market.searches_stop(search_id=..., side=...)` |
+| Rust | `nodus.market().searches_stop(MarketSearchesStopInput { .. }).await?` |
+| Go | `c.Market.SearchesStop(ctx, nodus.MarketSearchesStopInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `search_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.listings.publish`
+
+Publish a listing: a dedicated-GPU request (buyer) or offer (seller).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/listings` |
+| MCP tool | `market_listings_publish` |
+| CLI | `nodus market listings publish --listing-id <listing_id> --side <side> --specs <specs>` |
+| TypeScript / JavaScript | `await nodus.market.listingsPublish({ ... })` |
+| Python | `nodus.market.listings_publish(listing_id=..., side=..., specs=...)` |
+| Rust | `nodus.market().listings_publish(MarketListingsPublishInput { .. }).await?` |
+| Go | `c.Market.ListingsPublish(ctx, nodus.MarketListingsPublishInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `listing_id` | `string` | yes | A new UUID for the listing; reuse it when retrying. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `specs` | `map` | yes | Terms as the desk's form sends them: kind 'gpu', model, quantity (or minQuantity/maxQuantity), weeks, region, rate (or quoteOnRequest), optional startDate, city, site, deployment; sellers may add priceOptions [{weeks, prepay, rate}]. |  |
+| `board` | `boolean` | no | Also show it on the public board. |  |
+
+Returns: a JSON object.
+
+### `market.listings.withdraw`
+
+Withdraw one of your listings.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/listings/{listing_id}/withdraw` |
+| MCP tool | `market_listings_withdraw` |
+| CLI | `nodus market listings withdraw --listing-id <listing_id> --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.listingsWithdraw({ ... })` |
+| Python | `nodus.market.listings_withdraw(listing_id=..., side=...)` |
+| Rust | `nodus.market().listings_withdraw(MarketListingsWithdrawInput { .. }).await?` |
+| Go | `c.Market.ListingsWithdraw(ctx, nodus.MarketListingsWithdrawInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `listing_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.intros.request`
+
+Ask for a private introduction between a buyer request and a seller offer (one of them yours).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/intros` |
+| MCP tool | `market_intros_request` |
+| CLI | `nodus market intros request --side <side> --request-listing-id <request_listing_id> --offer-listing-id <offer_listing_id>` |
+| TypeScript / JavaScript | `await nodus.market.introsRequest({ ... })` |
+| Python | `nodus.market.intros_request(side=..., request_listing_id=..., offer_listing_id=...)` |
+| Rust | `nodus.market().intros_request(MarketIntrosRequestInput { .. }).await?` |
+| Go | `c.Market.IntrosRequest(ctx, nodus.MarketIntrosRequestInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `request_listing_id` | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `offer_listing_id` | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.intros.decide`
+
+Accept or decline an introduction someone asked you for.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/intros/decision` |
+| MCP tool | `market_intros_decide` |
+| CLI | `nodus market intros decide --side <side> --state <state>` |
+| TypeScript / JavaScript | `await nodus.market.introsDecide({ ... })` |
+| Python | `nodus.market.intros_decide(side=..., state=...)` |
+| Rust | `nodus.market().intros_decide(MarketIntrosDecideInput { .. }).await?` |
+| Go | `c.Market.IntrosDecide(ctx, nodus.MarketIntrosDecideInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `state` | `string` | yes |  | one of `accepted`, `declined` |
+| `request_listing_id` | `string` | no |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `offer_listing_id` | `string` | no |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `legacy_id` | `string` | no | Older introductions (sellers): their ID instead of the two listings. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.channel_listings.respond`
+
+Respond to a listing posted in a chat channel (asks its author for an introduction).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/channel-listings/{listing_ref}/respond` |
+| MCP tool | `market_channel_listings_respond` |
+| CLI | `nodus market channel_listings respond --listing-ref <listing_ref> --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.channelListingsRespond({ ... })` |
+| Python | `nodus.market.channel_listings_respond(listing_ref=..., side=...)` |
+| Rust | `nodus.market().channel_listings_respond(MarketChannelListingsRespondInput { .. }).await?` |
+| Go | `c.Market.ChannelListingsRespond(ctx, nodus.MarketChannelListingsRespondInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `listing_ref` (path) | `string` | yes | L-... as the desk shows it. | max length 18; pattern `^L-[0-9A-F]{16}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.channel_listings.decide`
+
+Accept or decline a response to your channel listing.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/channel-listings/responses/{ref}` |
+| MCP tool | `market_channel_listings_decide` |
+| CLI | `nodus market channel_listings decide --ref <ref> --side <side> --state <state>` |
+| TypeScript / JavaScript | `await nodus.market.channelListingsDecide({ ... })` |
+| Python | `nodus.market.channel_listings_decide(ref=..., side=..., state=...)` |
+| Rust | `nodus.market().channel_listings_decide(MarketChannelListingsDecideInput { .. }).await?` |
+| Go | `c.Market.ChannelListingsDecide(ctx, nodus.MarketChannelListingsDecideInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `ref` (path) | `string` | yes |  | max length 32; pattern `^[a-f0-9]{32}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `state` | `string` | yes |  | one of `accepted`, `declined` |
+
+Returns: a JSON object.
+
+### `market.desk.message`
+
+Send the desk agent a deal message: capture, search or a deal action, as typed on the desk.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/desk/messages` |
+| MCP tool | `market_desk_message` |
+| CLI | `nodus market desk message --side <side> --message-id <message_id> --message <message>` |
+| TypeScript / JavaScript | `await nodus.market.deskMessage({ ... })` |
+| Python | `nodus.market.desk_message(side=..., message_id=..., message=...)` |
+| Rust | `nodus.market().desk_message(MarketDeskMessageInput { .. }).await?` |
+| Go | `c.Market.DeskMessage(ctx, nodus.MarketDeskMessageInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `message_id` | `string` | yes | A new UUID; resending it is a no-op. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `message` | `string` | yes |  | max length 1500; pattern `\S` |
+
+Returns: a JSON object.
+
+### `market.brokerage.get`
+
+Agent brokerage desk: your mandates, negotiations, Deal Terms status, fees and statement (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/brokerage` |
+| MCP tool | `market_brokerage_get` |
+| CLI | `nodus market brokerage get` |
+| TypeScript / JavaScript | `await nodus.market.brokerageGet()` |
+| Python | `nodus.market.brokerage_get()` |
+| Rust | `nodus.market().brokerage_get(MarketBrokerageGetInput { .. }).await?` |
+| Go | `c.Market.BrokerageGet(ctx, nodus.MarketBrokerageGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `market.terms.accept`
+
+Accept the current agent brokerage Deal Terms.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/terms` |
+| MCP tool | `market_terms_accept` |
+| CLI | `nodus market terms accept --version <version> --agree <agree>` |
+| TypeScript / JavaScript | `await nodus.market.termsAccept({ ... })` |
+| Python | `nodus.market.terms_accept(version=..., agree=...)` |
+| Rust | `nodus.market().terms_accept(MarketTermsAcceptInput { .. }).await?` |
+| Go | `c.Market.TermsAccept(ctx, nodus.MarketTermsAcceptInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `version` | `string` | yes | The Deal Terms version market.brokerage.get shows. | max length 40 |
+| `agree` | `boolean` | yes | Must be true. |  |
+
+Returns: a JSON object.
+
+### `market.mandates.pause`
+
+Pause a mandate (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/mandates/{mandate_id}/pause` |
+| MCP tool | `market_mandates_pause` |
+| CLI | `nodus market mandates pause --mandate-id <mandate_id>` |
+| TypeScript / JavaScript | `await nodus.market.mandatesPause({ ... })` |
+| Python | `nodus.market.mandates_pause(mandate_id=...)` |
+| Rust | `nodus.market().mandates_pause(MarketMandatesPauseInput { .. }).await?` |
+| Go | `c.Market.MandatesPause(ctx, nodus.MarketMandatesPauseInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `mandate_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.mandates.resume`
+
+Resume a paused mandate (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/mandates/{mandate_id}/resume` |
+| MCP tool | `market_mandates_resume` |
+| CLI | `nodus market mandates resume --mandate-id <mandate_id>` |
+| TypeScript / JavaScript | `await nodus.market.mandatesResume({ ... })` |
+| Python | `nodus.market.mandates_resume(mandate_id=...)` |
+| Rust | `nodus.market().mandates_resume(MarketMandatesResumeInput { .. }).await?` |
+| Go | `c.Market.MandatesResume(ctx, nodus.MarketMandatesResumeInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `mandate_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.invoices.pay`
+
+Pay an open brokerage fee invoice: returns a Stripe Checkout URL.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/invoices/pay` |
+| MCP tool | `market_invoices_pay` |
+| CLI | `nodus market invoices pay --thread-id <thread_id> --seq <seq>` |
+| TypeScript / JavaScript | `await nodus.market.invoicesPay({ ... })` |
+| Python | `nodus.market.invoices_pay(thread_id=..., seq=...)` |
+| Rust | `nodus.market().invoices_pay(MarketInvoicesPayInput { .. }).await?` |
+| Go | `c.Market.InvoicesPay(ctx, nodus.MarketInvoicesPayInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `thread_id` | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `seq` | `integer` | yes |  | ≥ 0; ≤ 1000000 |
+
+Returns: a JSON object.
+
+### `market.profile.get`
+
+Your contact profile (organization, phone, Telegram), shown to accepted introductions.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/profile` |
+| MCP tool | `market_profile_get` |
+| CLI | `nodus market profile get` |
+| TypeScript / JavaScript | `await nodus.market.profileGet()` |
+| Python | `nodus.market.profile_get()` |
+| Rust | `nodus.market().profile_get(MarketProfileGetInput { .. }).await?` |
+| Go | `c.Market.ProfileGet(ctx, nodus.MarketProfileGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `market.profile.update`
+
+Update your contact profile.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `PUT /v1/market/profile` |
+| MCP tool | `market_profile_update` |
+| CLI | `nodus market profile update --revision <revision> --organization <organization> --phone <phone> --telegram <telegram>` |
+| TypeScript / JavaScript | `await nodus.market.profileUpdate({ ... })` |
+| Python | `nodus.market.profile_update(revision=..., organization=..., phone=..., telegram=...)` |
+| Rust | `nodus.market().profile_update(MarketProfileUpdateInput { .. }).await?` |
+| Go | `c.Market.ProfileUpdate(ctx, nodus.MarketProfileUpdateInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `revision` | `integer` | yes | The revision market.profile.get shows. | ≥ 0; ≤ 9007199254740991 |
+| `organization` | `string` | yes |  | max length 120 |
+| `phone` | `string` | yes | '' or a phone number. | max length 48 |
+| `telegram` | `string` | yes | '' or a Telegram username. | max length 33 |
+
+Returns: a JSON object.
+
+### `market.profile.reputation`
+
+Your ratings from introductions.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/profile/reputation` |
+| MCP tool | `market_profile_reputation` |
+| CLI | `nodus market profile reputation` |
+| TypeScript / JavaScript | `await nodus.market.profileReputation()` |
+| Python | `nodus.market.profile_reputation()` |
+| Rust | `nodus.market().profile_reputation(MarketProfileReputationInput { .. }).await?` |
+| Go | `c.Market.ProfileReputation(ctx, nodus.MarketProfileReputationInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `market.profile.sharing.get`
+
+The public link to your anonymous profile, if shared.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/profile/sharing` |
+| MCP tool | `market_profile_sharing_get` |
+| CLI | `nodus market profile sharing get` |
+| TypeScript / JavaScript | `await nodus.market.profileSharingGet()` |
+| Python | `nodus.market.profile_sharing_get()` |
+| Rust | `nodus.market().profile_sharing_get(MarketProfileSharingGetInput { .. }).await?` |
+| Go | `c.Market.ProfileSharingGet(ctx, nodus.MarketProfileSharingGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `market.profile.sharing.set`
+
+Share or unshare your anonymous public profile.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `PUT /v1/market/profile/sharing` |
+| MCP tool | `market_profile_sharing_set` |
+| CLI | `nodus market profile sharing set --visible <visible>` |
+| TypeScript / JavaScript | `await nodus.market.profileSharingSet({ ... })` |
+| Python | `nodus.market.profile_sharing_set(visible=...)` |
+| Rust | `nodus.market().profile_sharing_set(MarketProfileSharingSetInput { .. }).await?` |
+| Go | `c.Market.ProfileSharingSet(ctx, nodus.MarketProfileSharingSetInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `visible` | `boolean` | yes |  |  |
+
+Returns: a JSON object.
+
+### `market.contacts.get`
+
+An accepted introduction's contact card.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/contacts/{ref}` |
+| MCP tool | `market_contacts_get` |
+| CLI | `nodus market contacts get --ref <ref> --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.contactsGet({ ... })` |
+| Python | `nodus.market.contacts_get(ref=..., side=...)` |
+| Rust | `nodus.market().contacts_get(MarketContactsGetInput { .. }).await?` |
+| Go | `c.Market.ContactsGet(ctx, nodus.MarketContactsGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `ref` (path) | `string` | yes | The introduction reference the desk shows. | max length 160; pattern `\S` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.deal_sources.list`
+
+This desk's connected deal sources (spreadsheets, CRMs, channels, tenders; keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/deal-sources` |
+| MCP tool | `market_deal_sources_list` |
+| CLI | `nodus market deal_sources list --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.dealSourcesList({ ... })` |
+| Python | `nodus.market.deal_sources_list(side=...)` |
+| Rust | `nodus.market().deal_sources_list(MarketDealSourcesListInput { .. }).await?` |
+| Go | `c.Market.DealSourcesList(ctx, nodus.MarketDealSourcesListInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.deal_sources.search`
+
+Search this desk's deal sources and public posts for a brief (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/deal-sources/search` |
+| MCP tool | `market_deal_sources_search` |
+| CLI | `nodus market deal_sources search --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.dealSourcesSearch({ ... })` |
+| Python | `nodus.market.deal_sources_search(side=...)` |
+| Rust | `nodus.market().deal_sources_search(MarketDealSourcesSearchInput { .. }).await?` |
+| Go | `c.Market.DealSourcesSearch(ctx, nodus.MarketDealSourcesSearchInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `brief` | `map` | no | Optional terms: model, quantity, weeks, region, rate. |  |
+
+Returns: a JSON object.
+
+### `market.deal_sources.add`
+
+Connect a deal source (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/deal-sources` |
+| MCP tool | `market_deal_sources_add` |
+| CLI | `nodus market deal_sources add --source-id <source_id> --side <side> --kind <kind> --label <label>` |
+| TypeScript / JavaScript | `await nodus.market.dealSourcesAdd({ ... })` |
+| Python | `nodus.market.deal_sources_add(source_id=..., side=..., kind=..., label=...)` |
+| Rust | `nodus.market().deal_sources_add(MarketDealSourcesAddInput { .. }).await?` |
+| Go | `c.Market.DealSourcesAdd(ctx, nodus.MarketDealSourcesAddInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `source_id` | `string` | yes | A new UUID. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `kind` | `string` | yes |  | one of `sheets`, `airtable`, `csv`, `inbox`, `slackChannel`, `discordChannel`, `hubspot`, `salesforce`, `portfolio`, `ted`, `sam`, `xPost`, `linkedin`, `discord` |
+| `label` | `string` | yes |  | max length 80; pattern `\S` |
+| `value` | `string` | no | The source URL or ID, as the kind needs. | max length 2048 |
+| `market_side` | `string` | no | Which side the source lists. | one of `buyer`, `seller` |
+| `token` | `string` | no | Access token, where the kind needs one (stored encrypted). | max length 4096 |
+| `content` | `string` | no | Pasted post text (linkedin, discord, xPost). | max length 1200 |
+
+Returns: a JSON object.
+
+### `market.deal_sources.refresh`
+
+Pull a deal source again (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/deal-sources/{source_id}/refresh` |
+| MCP tool | `market_deal_sources_refresh` |
+| CLI | `nodus market deal_sources refresh --source-id <source_id> --side <side> --revision <revision>` |
+| TypeScript / JavaScript | `await nodus.market.dealSourcesRefresh({ ... })` |
+| Python | `nodus.market.deal_sources_refresh(source_id=..., side=..., revision=...)` |
+| Rust | `nodus.market().deal_sources_refresh(MarketDealSourcesRefreshInput { .. }).await?` |
+| Go | `c.Market.DealSourcesRefresh(ctx, nodus.MarketDealSourcesRefreshInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `source_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `revision` | `integer` | yes |  | ≥ 0; ≤ 1000000000 |
+
+Returns: a JSON object.
+
+### `market.deal_sources.remove`
+
+Disconnect a deal source (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `DELETE /v1/market/deal-sources/{source_id}` |
+| MCP tool | `market_deal_sources_remove` |
+| CLI | `nodus market deal_sources remove --source-id <source_id> --side <side> --revision <revision>` |
+| TypeScript / JavaScript | `await nodus.market.dealSourcesRemove({ ... })` |
+| Python | `nodus.market.deal_sources_remove(source_id=..., side=..., revision=...)` |
+| Rust | `nodus.market().deal_sources_remove(MarketDealSourcesRemoveInput { .. }).await?` |
+| Go | `c.Market.DealSourcesRemove(ctx, nodus.MarketDealSourcesRemoveInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `source_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `revision` | `integer` | yes |  | ≥ 0; ≤ 1000000000 |
+
+Returns: a JSON object.
+
+### `market.team.get`
+
+Your Market teams, invitations, members, shared deals and captured chats.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/team` |
+| MCP tool | `market_team_get` |
+| CLI | `nodus market team get` |
+| TypeScript / JavaScript | `await nodus.market.teamGet({ ... })` |
+| Python | `nodus.market.team_get()` |
+| Rust | `nodus.market().team_get(MarketTeamGetInput { .. }).await?` |
+| Go | `c.Market.TeamGet(ctx, nodus.MarketTeamGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `team` | `string` | no | Show this team in detail. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.team.manage`
+
+Manage Market teams: create, invite, accept, decline, remove, leave, share and capture settings.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/team/actions` |
+| MCP tool | `market_team_manage` |
+| CLI | `nodus market team manage --action <action>` |
+| TypeScript / JavaScript | `await nodus.market.teamManage({ ... })` |
+| Python | `nodus.market.team_manage(action=...)` |
+| Rust | `nodus.market().team_manage(MarketTeamManageInput { .. }).await?` |
+| Go | `c.Market.TeamManage(ctx, nodus.MarketTeamManageInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `action` | `string` | yes |  | one of `create`, `accept`, `decline`, `invite`, `remove`, `leave`, `share`, `unshare`, `automatic`, `whatsapp`, `capture-inbox`, `update-capture`, `import-history` |
+| `team` | `string` | no |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `id` | `string` | no | accept, decline, remove: the membership; unshare: the share; update-capture: the capture. | max length 80 |
+| `name` | `string` | no |  | max length 80 |
+| `email` | `string` | no | invite: the teammate. | max length 254 |
+| `enabled` | `boolean` | no |  |  |
+| `side` | `string` | no | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `phone` | `string` | no | whatsapp: your number in E.164. | max length 16; pattern `^\+[1-9][0-9]{6,14}$` |
+| `kind` | `string` | no |  | one of `deal`, `listing` |
+| `ref` | `string` | no |  | max length 80 |
+| `terms` | `map` | no | share: the terms as market.team.get shows them. |  |
+| `follow_changes` | `boolean` | no |  |  |
+| `stage` | `string` | no |  | one of `New`, `Qualifying`, `Negotiating`, `Won`, `Lost` |
+| `cost_rate` | `number` | no |  | ≥ 0; ≤ 100000 |
+| `sell_rate` | `number` | no |  | ≥ 0; ≤ 100000 |
+| `revision` | `integer` | no |  | ≥ 0; ≤ 9007199254740991 |
+| `rows` | `array<map>` | no | import-history: captured chat rows. | max 25 items |
+
+Returns: a JSON object.
+
+### `market.outcomes.list`
+
+Your introductions with their outcomes, ratings and notes.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/outcomes` |
+| MCP tool | `market_outcomes_list` |
+| CLI | `nodus market outcomes list --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.outcomesList({ ... })` |
+| Python | `nodus.market.outcomes_list(side=...)` |
+| Rust | `nodus.market().outcomes_list(MarketOutcomesListInput { .. }).await?` |
+| Go | `c.Market.OutcomesList(ctx, nodus.MarketOutcomesListInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.outcomes.record`
+
+Record how an introduction went.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `PUT /v1/market/outcomes/{ref}` |
+| MCP tool | `market_outcomes_record` |
+| CLI | `nodus market outcomes record --ref <ref> --side <side> --revision <revision> --outcome <outcome>` |
+| TypeScript / JavaScript | `await nodus.market.outcomesRecord({ ... })` |
+| Python | `nodus.market.outcomes_record(ref=..., side=..., revision=..., outcome=...)` |
+| Rust | `nodus.market().outcomes_record(MarketOutcomesRecordInput { .. }).await?` |
+| Go | `c.Market.OutcomesRecord(ctx, nodus.MarketOutcomesRecordInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `ref` (path) | `string` | yes |  | max length 160; pattern `\S` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `revision` | `integer` | yes |  | ≥ 0; ≤ 9007199254740991 |
+| `outcome` | `string` | yes |  | one of `discussing`, `agreed`, `completed`, `passed` |
+| `rating` | `integer` | no |  | ≥ 1; ≤ 5 |
+| `note` | `string` | no |  | max length 1000 |
+| `shared` | `boolean` | no | Share the rating (needs a rating). |  |
+
+Returns: a JSON object.
+
+### `market.intro_messages.list`
+
+Messages with the other party of an accepted introduction.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/outcomes/{ref}/messages` |
+| MCP tool | `market_intro_messages_list` |
+| CLI | `nodus market intro_messages list --ref <ref> --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.introMessagesList({ ... })` |
+| Python | `nodus.market.intro_messages_list(ref=..., side=...)` |
+| Rust | `nodus.market().intro_messages_list(MarketIntroMessagesListInput { .. }).await?` |
+| Go | `c.Market.IntroMessagesList(ctx, nodus.MarketIntroMessagesListInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `ref` (path) | `string` | yes |  | max length 160; pattern `\S` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `before` | `integer` | no |  | ≥ 1; ≤ 9007199254740991 |
+
+Returns: a JSON object.
+
+### `market.intro_messages.send`
+
+Send a message to the other party of an accepted introduction.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/outcomes/{ref}/messages` |
+| MCP tool | `market_intro_messages_send` |
+| CLI | `nodus market intro_messages send --ref <ref> --side <side> --message-id <message_id> --body <body>` |
+| TypeScript / JavaScript | `await nodus.market.introMessagesSend({ ... })` |
+| Python | `nodus.market.intro_messages_send(ref=..., side=..., message_id=..., body=...)` |
+| Rust | `nodus.market().intro_messages_send(MarketIntroMessagesSendInput { .. }).await?` |
+| Go | `c.Market.IntroMessagesSend(ctx, nodus.MarketIntroMessagesSendInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `ref` (path) | `string` | yes |  | max length 160; pattern `\S` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `message_id` | `string` | yes | A new UUID. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `body` | `string` | yes |  | max length 1500; pattern `\S` |
+
+Returns: a JSON object.
+
+### `market.intros.slack`
+
+Open a shared Slack channel with an accepted introduction (both desks paired to Slack).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/outcomes/{ref}/slack` |
+| MCP tool | `market_intros_slack` |
+| CLI | `nodus market intros slack --ref <ref> --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.introsSlack({ ... })` |
+| Python | `nodus.market.intros_slack(ref=..., side=...)` |
+| Rust | `nodus.market().intros_slack(MarketIntrosSlackInput { .. }).await?` |
+| Go | `c.Market.IntrosSlack(ctx, nodus.MarketIntrosSlackInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `ref` (path) | `string` | yes |  | max length 160; pattern `\S` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.infrastructure.get`
+
+The infrastructure market (hardware, colocation, other): board, your listings and introductions.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/infrastructure` |
+| MCP tool | `market_infrastructure_get` |
+| CLI | `nodus market infrastructure get --side <side> --category <category>` |
+| TypeScript / JavaScript | `await nodus.market.infrastructureGet({ ... })` |
+| Python | `nodus.market.infrastructure_get(side=..., category=...)` |
+| Rust | `nodus.market().infrastructure_get(MarketInfrastructureGetInput { .. }).await?` |
+| Go | `c.Market.InfrastructureGet(ctx, nodus.MarketInfrastructureGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `category` | `string` | yes |  | one of `hardware`, `colocation`, `other` |
+
+Returns: a JSON object.
+
+### `market.infrastructure.manage`
+
+Draft, publish or withdraw an infrastructure listing; request, accept, decline or cancel an introduction.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/infrastructure/{action}` |
+| MCP tool | `market_infrastructure_manage` |
+| CLI | `nodus market infrastructure manage --action <action> --side <side> --category <category>` |
+| TypeScript / JavaScript | `await nodus.market.infrastructureManage({ ... })` |
+| Python | `nodus.market.infrastructure_manage(action=..., side=..., category=...)` |
+| Rust | `nodus.market().infrastructure_manage(MarketInfrastructureManageInput { .. }).await?` |
+| Go | `c.Market.InfrastructureManage(ctx, nodus.MarketInfrastructureManageInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `action` (path) | `string` | yes |  | one of `draft`, `publish`, `withdraw`, `connect`, `accept`, `decline`, `cancel` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `category` | `string` | yes |  | one of `hardware`, `colocation`, `other` |
+| `id` | `string` | no | draft/publish/withdraw: the listing (a new UUID to add one); connect: a new introduction UUID; accept/decline/cancel: the introduction. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `revision` | `integer` | no | draft/publish/withdraw: 0 for a new listing, else its revision. | ≥ 0; ≤ 9007199254740991 |
+| `specs` | `map` | no | draft/publish: resource, quantity, months, region, priceCents, basis, details and the category fields. |  |
+| `ceiling_cents` | `integer` | no |  | ≥ 1; ≤ 100000000000 |
+| `ceiling_basis` | `string` | no |  | max length 40 |
+| `ceiling_team` | `string` | no |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `listing_id` | `string` | no | connect: the listing. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.weeks.list`
+
+Weekly node reservations: open windows and your reservations.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/weeks` |
+| MCP tool | `market_weeks_list` |
+| CLI | `nodus market weeks list --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.weeksList({ ... })` |
+| Python | `nodus.market.weeks_list(side=...)` |
+| Rust | `nodus.market().weeks_list(MarketWeeksListInput { .. }).await?` |
+| Go | `c.Market.WeeksList(ctx, nodus.MarketWeeksListInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.weeks.calendar`
+
+A weekly window's free nodes per week.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/weeks/{window_id}/calendar` |
+| MCP tool | `market_weeks_calendar` |
+| CLI | `nodus market weeks calendar --window-id <window_id>` |
+| TypeScript / JavaScript | `await nodus.market.weeksCalendar({ ... })` |
+| Python | `nodus.market.weeks_calendar(window_id=...)` |
+| Rust | `nodus.market().weeks_calendar(MarketWeeksCalendarInput { .. }).await?` |
+| Go | `c.Market.WeeksCalendar(ctx, nodus.MarketWeeksCalendarInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `window_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.weeks.manage`
+
+Weekly reservations: sellers publish, close, accept or decline; buyers request, withdraw or release.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/weeks/{action}` |
+| MCP tool | `market_weeks_manage` |
+| CLI | `nodus market weeks manage --action <action> --side <side> --id <id>` |
+| TypeScript / JavaScript | `await nodus.market.weeksManage({ ... })` |
+| Python | `nodus.market.weeks_manage(action=..., side=..., id=...)` |
+| Rust | `nodus.market().weeks_manage(MarketWeeksManageInput { .. }).await?` |
+| Go | `c.Market.WeeksManage(ctx, nodus.MarketWeeksManageInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `action` (path) | `string` | yes |  | one of `publish`, `request`, `close`, `accept`, `decline`, `withdraw`, `release` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `id` | `string` | yes | publish/request: a new UUID; otherwise the window or reservation. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `window_id` | `string` | no | request: the window. | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `model` | `string` | no | GPU model as the Market names it, e.g. 'H100 SXM'. | max length 40 |
+| `region` | `string` | no | 'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers). | max length 40 |
+| `pool` | `string` | no |  | max length 64 |
+| `delivery` | `string` | no |  | max length 400 |
+| `gpus_per_node` | `integer` | no |  | ≥ 1; ≤ 128 |
+| `nodes` | `integer` | no |  | ≥ 1; ≤ 10000 |
+| `cents_per_node_week` | `integer` | no |  | ≥ 1; ≤ 100000000 |
+| `first_week` | `string` | no | A Monday, YYYY-MM-DD. | max length 10; pattern `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` |
+| `last_week` | `string` | no | A Monday, YYYY-MM-DD. | max length 10; pattern `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` |
+
+Returns: a JSON object.
+
+### `market.channels.get`
+
+This desk's chat channels (Slack, Telegram, WhatsApp, X, email), delivery and schedule (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/channels` |
+| MCP tool | `market_channels_get` |
+| CLI | `nodus market channels get --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.channelsGet({ ... })` |
+| Python | `nodus.market.channels_get(side=...)` |
+| Rust | `nodus.market().channels_get(MarketChannelsGetInput { .. }).await?` |
+| Go | `c.Market.ChannelsGet(ctx, nodus.MarketChannelsGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+
+Returns: a JSON object.
+
+### `market.channels.manage`
+
+Chat channels: get a pairing code, unlink, disconnect, mute, unmute, set the delivery channel or the schedule.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/channels/{action}` |
+| MCP tool | `market_channels_manage` |
+| CLI | `nodus market channels manage --action <action> --side <side>` |
+| TypeScript / JavaScript | `await nodus.market.channelsManage({ ... })` |
+| Python | `nodus.market.channels_manage(action=..., side=...)` |
+| Rust | `nodus.market().channels_manage(MarketChannelsManageInput { .. }).await?` |
+| Go | `c.Market.ChannelsManage(ctx, nodus.MarketChannelsManageInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `action` (path) | `string` | yes |  | one of `code`, `unlink`, `disconnect`, `mute`, `unmute`, `destination`, `schedule` |
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `provider` | `string` | no |  | one of `slack`, `telegram`, `whatsapp`, `x`, `email` |
+| `digest` | `boolean` | no |  |  |
+| `expiry` | `boolean` | no |  |  |
+
+Returns: a JSON object.
+
+### `market.agent_grants.list`
+
+Agent connections (nds_ tokens for the Market's own MCP server).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/agent-grants` |
+| MCP tool | `market_agent_grants_list` |
+| CLI | `nodus market agent_grants list` |
+| TypeScript / JavaScript | `await nodus.market.agentGrantsList()` |
+| Python | `nodus.market.agent_grants_list()` |
+| Rust | `nodus.market().agent_grants_list(MarketAgentGrantsListInput { .. }).await?` |
+| Go | `c.Market.AgentGrantsList(ctx, nodus.MarketAgentGrantsListInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `market.agent_grants.create`
+
+Create an agent connection token for the Market MCP server; shown once, 30 days.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/agent-grants` |
+| MCP tool | `market_agent_grants_create` |
+| CLI | `nodus market agent_grants create --label <label> --access <access>` |
+| TypeScript / JavaScript | `await nodus.market.agentGrantsCreate({ ... })` |
+| Python | `nodus.market.agent_grants_create(label=..., access=...)` |
+| Rust | `nodus.market().agent_grants_create(MarketAgentGrantsCreateInput { .. }).await?` |
+| Go | `c.Market.AgentGrantsCreate(ctx, nodus.MarketAgentGrantsCreateInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `label` | `string` | yes |  | max length 60; pattern `\S` |
+| `access` | `string` | yes |  | one of `read`, `write` |
+
+Returns: a JSON object.
+
+### `market.agent_grants.update`
+
+Change an agent connection's access.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `PUT /v1/market/agent-grants/{grant_id}` |
+| MCP tool | `market_agent_grants_update` |
+| CLI | `nodus market agent_grants update --grant-id <grant_id> --access <access>` |
+| TypeScript / JavaScript | `await nodus.market.agentGrantsUpdate({ ... })` |
+| Python | `nodus.market.agent_grants_update(grant_id=..., access=...)` |
+| Rust | `nodus.market().agent_grants_update(MarketAgentGrantsUpdateInput { .. }).await?` |
+| Go | `c.Market.AgentGrantsUpdate(ctx, nodus.MarketAgentGrantsUpdateInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `grant_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+| `access` | `string` | yes |  | one of `read`, `write` |
+
+Returns: a JSON object.
+
+### `market.agent_grants.revoke`
+
+Revoke an agent connection.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `DELETE /v1/market/agent-grants/{grant_id}` |
+| MCP tool | `market_agent_grants_revoke` |
+| CLI | `nodus market agent_grants revoke --grant-id <grant_id>` |
+| TypeScript / JavaScript | `await nodus.market.agentGrantsRevoke({ ... })` |
+| Python | `nodus.market.agent_grants_revoke(grant_id=...)` |
+| Rust | `nodus.market().agent_grants_revoke(MarketAgentGrantsRevokeInput { .. }).await?` |
+| Go | `c.Market.AgentGrantsRevoke(ctx, nodus.MarketAgentGrantsRevokeInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `grant_id` (path) | `string` | yes |  | max length 36; pattern `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$` |
+
+Returns: a JSON object.
+
+### `market.account.get`
+
+Your Market account: devices and linked X account; or one page of a data export.
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/account` |
+| MCP tool | `market_account_get` |
+| CLI | `nodus market account get` |
+| TypeScript / JavaScript | `await nodus.market.accountGet({ ... })` |
+| Python | `nodus.market.account_get()` |
+| Rust | `nodus.market().account_get(MarketAccountGetInput { .. }).await?` |
+| Go | `c.Market.AccountGet(ctx, nodus.MarketAccountGetInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `export` | `string` | no |  | one of `sections`, `profile`, `listings`, `channelListings`, `deals`, `searches`, `memory`, `outcomes`, `messages`, `mailbox`, `devices` |
+| `cursor` | `integer` | no |  | ≥ 0; ≤ 9007199254740991 |
+
+Returns: a JSON object.
+
+### `market.account.manage`
+
+Unlink X, sign out every device and agent, or close the Market account (confirm 'CLOSE').
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/account/actions` |
+| MCP tool | `market_account_manage` |
+| CLI | `nodus market account manage --action <action>` |
+| TypeScript / JavaScript | `await nodus.market.accountManage({ ... })` |
+| Python | `nodus.market.account_manage(action=...)` |
+| Rust | `nodus.market().account_manage(MarketAccountManageInput { .. }).await?` |
+| Go | `c.Market.AccountManage(ctx, nodus.MarketAccountManageInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `action` | `string` | yes |  | one of `unlink-x`, `logout-all`, `close` |
+| `confirm` | `string` | no | close: exactly 'CLOSE'. | max length 5 |
+
+Returns: a JSON object.
+
+### `market.screening.status`
+
+Counterparty screening list status (US Consolidated Screening List; keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `GET /v1/market/screening` |
+| MCP tool | `market_screening_status` |
+| CLI | `nodus market screening status` |
+| TypeScript / JavaScript | `await nodus.market.screeningStatus()` |
+| Python | `nodus.market.screening_status()` |
+| Rust | `nodus.market().screening_status(MarketScreeningStatusInput { .. }).await?` |
+| Go | `c.Market.ScreeningStatus(ctx, nodus.MarketScreeningStatusInput{ ... })` |
+| Scope | `market:read` (read-only) |
+| Billed | no |
+
+_No input fields._
+
+Returns: a JSON object.
+
+### `market.screening.check`
+
+Screen a counterparty name against the Consolidated Screening List (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/screening` |
+| MCP tool | `market_screening_check` |
+| CLI | `nodus market screening check --name <name>` |
+| TypeScript / JavaScript | `await nodus.market.screeningCheck({ ... })` |
+| Python | `nodus.market.screening_check(name=...)` |
+| Rust | `nodus.market().screening_check(MarketScreeningCheckInput { .. }).await?` |
+| Go | `c.Market.ScreeningCheck(ctx, nodus.MarketScreeningCheckInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `name` | `string` | yes |  | max length 400; pattern `\S` |
+
+Returns: a JSON object.
+
+### `market.chat_briefs.open`
+
+Review or save a brief captured from a chat link (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/chat-briefs` |
+| MCP tool | `market_chat_briefs_open` |
+| CLI | `nodus market chat_briefs open --token <token> --action <action>` |
+| TypeScript / JavaScript | `await nodus.market.chatBriefsOpen({ ... })` |
+| Python | `nodus.market.chat_briefs_open(token=..., action=...)` |
+| Rust | `nodus.market().chat_briefs_open(MarketChatBriefsOpenInput { .. }).await?` |
+| Go | `c.Market.ChatBriefsOpen(ctx, nodus.MarketChatBriefsOpenInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `token` | `string` | yes |  | max length 64; pattern `^[a-f0-9]{64}$` |
+| `action` | `string` | yes |  | one of `review`, `save` |
+| `sync` | `boolean` | no | save: also follow the chat as a source. |  |
+
+Returns: a JSON object.
+
+### `market.broker.ask`
+
+One turn with the Market sourcing agent: it searches listings and sources for your brief (keys work).
+
+| | |
+|---|---|
+| Status | live |
+| REST | `POST /v1/market/broker` |
+| MCP tool | `market_broker_ask` |
+| CLI | `nodus market broker ask --side <side> --message <message>` |
+| TypeScript / JavaScript | `await nodus.market.brokerAsk({ ... })` |
+| Python | `nodus.market.broker_ask(side=..., message=...)` |
+| Rust | `nodus.market().broker_ask(MarketBrokerAskInput { .. }).await?` |
+| Go | `c.Market.BrokerAsk(ctx, nodus.MarketBrokerAskInput{ ... })` |
+| Scope | `market:write` |
+| Billed | no |
+
+| Field | Type | Required | Description | Constraints |
+|---|---|---|---|---|
+| `side` | `string` | yes | The desk: 'buyer' or 'seller'. | one of `buyer`, `seller` |
+| `message` | `string` | yes |  | max length 1500; pattern `\S` |
+| `history` | `array<array<string>>` | no | Earlier turns as ['user' \| 'agent', text]. | max 8 items |
+| `brief` | `map` | no | Terms so far: model, quantity, weeks, region, rate, startDate. |  |
+| `explicit_selection` | `boolean` | no |  |  |
+| `selected` | `string` | no |  | max length 36 |
+| `results` | `array<string>` | no |  | max 8 items |
 
 Returns: a JSON object.
 

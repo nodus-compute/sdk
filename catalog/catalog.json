@@ -1,8 +1,8 @@
 {
-  "note": "Customer-facing snapshot of the Nodus catalog sha256:056843b4b47a85a0b50e6d382e14296eaa691d992d3e6224a5df73825f299c93. The SDKs, CLI, OpenAPI spec and MCP tools are generated from the same catalog.",
+  "note": "Customer-facing snapshot of the Nodus catalog sha256:22a8b4dc67c621597a5bdb14ae6819adee7441355b9bb6c2bf13da19feeabfd4. The SDKs, CLI, OpenAPI spec and MCP tools are generated from the same catalog.",
   "catalog_version": "2026-12-30",
-  "catalog_sha256": "056843b4b47a85a0b50e6d382e14296eaa691d992d3e6224a5df73825f299c93",
-  "sdk_version": "0.1.0",
+  "catalog_sha256": "22a8b4dc67c621597a5bdb14ae6819adee7441355b9bb6c2bf13da19feeabfd4",
+  "sdk_version": "2.0.0",
   "api_url": "https://api.nodus-compute.ai",
   "operations": [
     {
@@ -824,8 +824,15 @@
             "enum": [
               "start",
               "stop",
-              "terminate"
-            ]
+              "terminate",
+              "force",
+              "cancel"
+            ],
+            "description": "force: end a managed workspace without saving (needs confirm_loss). cancel: cancel a launch that is still waiting for capacity."
+          },
+          "confirm_loss": {
+            "type": "boolean",
+            "description": "force: confirm that unsaved work is lost."
           }
         },
         "required": [
@@ -918,6 +925,577 @@
       }
     },
     {
+      "id": "gpu.jobs.launch",
+      "area": "gpu",
+      "summary": "Launch a managed GPU job on a project volume (checkpointed, restartable, moves between suppliers)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/jobs"
+      },
+      "mcp_tool": "gpu_jobs_launch",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID; repeating it returns the same job."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$",
+            "maxLength": 48
+          },
+          "volume": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "Project volume ID, as gpu.volumes.list shows it."
+          },
+          "gpu": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9 ._+()/-]{1,64}$",
+            "maxLength": 64,
+            "description": "GPU model, as gpu.offers.list names it."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "GPUs: 1, 2, 4 or 8."
+          },
+          "vram": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 4096,
+            "description": "GB per GPU, as the offer shows."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "container",
+              "vm"
+            ]
+          },
+          "disk": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 500,
+            "description": "GB: 20, 50, 100, 200 or 500."
+          },
+          "included_disk": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 16384,
+            "description": "The offer's included disk (at least disk)."
+          },
+          "location": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 150
+          },
+          "max_total": {
+            "type": "number",
+            "minimum": 0.000001,
+            "maximum": 100000,
+            "description": "Most you will pay per hour, in dollars."
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 168,
+            "description": "Time limit in hours."
+          },
+          "idle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120,
+            "description": "Minutes idle before it stops: 0, 15, 30, 60 or 120."
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._/-]{0,120}$",
+            "maxLength": 120,
+            "description": "Model the health check calls (with probe_kind chat or embedding)."
+          },
+          "startup": {
+            "type": "string",
+            "maxLength": 240,
+            "description": "A .py or .sh script relative to the project directory, run at start."
+          },
+          "probe_kind": {
+            "type": "string",
+            "enum": [
+              "completion",
+              "chat",
+              "embedding"
+            ]
+          },
+          "managed_image": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "An approved runtime image from gpu.workspace.get managedImages."
+          },
+          "end_on_exit": {
+            "type": "boolean",
+            "description": "End the job when the startup script exits."
+          },
+          "recover": {
+            "type": "boolean",
+            "description": "Restart from the last checkpoint after a supplier failure."
+          },
+          "recover_stalled": {
+            "type": "boolean",
+            "description": "With recover: also restart when checkpoint progress stalls."
+          },
+          "train": {
+            "type": "boolean",
+            "description": "Run the managed training entry point."
+          },
+          "roam": {
+            "type": "boolean",
+            "description": "Allow any location with the same hardware."
+          },
+          "ssh_revision": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The SSH key revision gpu.workspace.get shows."
+          },
+          "minimum_cents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "The managed minimum charge gpu.workspace.get shows (managedMinimumCents); confirms it."
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "Must be true: approve the hold for max_total x hours."
+          }
+        },
+        "required": [
+          "request_id",
+          "name",
+          "volume",
+          "gpu",
+          "count",
+          "vram",
+          "kind",
+          "disk",
+          "included_disk",
+          "location",
+          "max_total",
+          "hours",
+          "idle",
+          "ssh_revision",
+          "minimum_cents",
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.watches.create",
+      "area": "gpu",
+      "summary": "Watch for capacity: be told when an offer with this hardware fits the rate (at most 10 watches)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/watches"
+      },
+      "mcp_tool": "gpu_watches_create",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "gpu": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9 ._+()/-]{1,64}$",
+            "maxLength": 64,
+            "description": "GPU model, as gpu.offers.list names it."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "GPUs: 1, 2, 4 or 8."
+          },
+          "vram": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 4096,
+            "description": "GB per GPU, as the offer shows."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "container",
+              "vm"
+            ]
+          },
+          "disk": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 500,
+            "description": "GB: 20, 50, 100, 200 or 500."
+          },
+          "included_disk": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 16384,
+            "description": "The offer's included disk (at least disk)."
+          },
+          "location": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 150
+          },
+          "max_total": {
+            "type": "number",
+            "minimum": 0.000001,
+            "maximum": 100000,
+            "description": "Most you will pay per hour, in dollars."
+          }
+        },
+        "required": [
+          "gpu",
+          "count",
+          "vram",
+          "kind",
+          "disk",
+          "included_disk",
+          "location",
+          "max_total"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.volumes.list",
+      "area": "gpu",
+      "summary": "This workspace's project volumes (checkpoint storage) and their latest checkpoint",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/gpu/volumes"
+      },
+      "mcp_tool": "gpu_volumes_list",
+      "scope": "gpu:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.volumes.grant",
+      "area": "gpu",
+      "summary": "Create a project volume, or renew its 24-hour checkpoint grant; the grant secret is shown once",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/volumes"
+      },
+      "mcp_tool": "gpu_volumes_grant",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$",
+            "maxLength": 48
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.volumes.revoke",
+      "area": "gpu",
+      "summary": "Revoke a project volume's checkpoint grant (not while a job uses it)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/volumes/{volume_id}/revoke"
+      },
+      "mcp_tool": "gpu_volumes_revoke",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "volume_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "volume_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.setups.list",
+      "area": "gpu",
+      "summary": "Saved launch setups",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/gpu/setups"
+      },
+      "mcp_tool": "gpu_setups_list",
+      "scope": "gpu:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.setups.get",
+      "area": "gpu",
+      "summary": "One saved launch setup",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/gpu/setups/{setup_id}"
+      },
+      "mcp_tool": "gpu_setups_get",
+      "scope": "gpu:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "setup_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "setup_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.setups.save",
+      "area": "gpu",
+      "summary": "Save a launch setup, or replace one by its ID (at most 50)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/gpu/setups"
+      },
+      "mcp_tool": "gpu_setups_save",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "setup_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "Replace this setup. Omit to add one."
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$",
+            "maxLength": 48
+          },
+          "gpu": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 100
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "1, 2, 4 or 8."
+          },
+          "vram": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 4096
+          },
+          "location": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 150
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "container",
+              "vm"
+            ]
+          },
+          "disk": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 500,
+            "description": "GB: 20, 50, 100, 200 or 500."
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 168
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Container image (containers only)."
+          }
+        },
+        "required": [
+          "name",
+          "gpu",
+          "count",
+          "vram",
+          "location",
+          "kind",
+          "disk",
+          "hours"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.setups.delete",
+      "area": "gpu",
+      "summary": "Delete a saved launch setup",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/gpu/setups/{setup_id}"
+      },
+      "mcp_tool": "gpu_setups_delete",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "setup_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "setup_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.ssh_key.set",
+      "area": "gpu",
+      "summary": "Set the SSH public key installed on future launches (one OpenSSH Ed25519 key)",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/gpu/ssh-key"
+      },
+      "mcp_tool": "gpu_ssh_key_set",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "public_key": {
+            "type": "string",
+            "pattern": "^ssh-ed25519 ",
+            "maxLength": 400,
+            "description": "The line from your .pub file, e.g. 'ssh-ed25519 AAAA... me@host'."
+          }
+        },
+        "required": [
+          "public_key"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "gpu.ssh_key.remove",
+      "area": "gpu",
+      "summary": "Remove the SSH key",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/gpu/ssh-key"
+      },
+      "mcp_tool": "gpu_ssh_key_remove",
+      "scope": "gpu:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
       "id": "billing.get",
       "area": "billing",
       "summary": "Balance, holds and recent charges across every product",
@@ -934,6 +1512,129 @@
         "type": "object",
         "properties": {},
         "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "billing.checkout",
+      "area": "billing",
+      "summary": "Start a credit top-up: returns a Stripe Checkout URL to pay at",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/billing/checkout"
+      },
+      "mcp_tool": "billing_checkout",
+      "scope": "billing:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 100000000,
+            "description": "Amount in US cents, within the limits gpu.workspace.get shows (payments)."
+          },
+          "save": {
+            "type": "boolean",
+            "description": "Save the card for automatic top-ups."
+          }
+        },
+        "required": [
+          "cents"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "billing.card.setup",
+      "area": "billing",
+      "summary": "Save a card for usage and automatic top-ups: returns a Stripe Checkout URL",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/billing/card"
+      },
+      "mcp_tool": "billing_card_setup",
+      "scope": "billing:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "billing.card.remove",
+      "area": "billing",
+      "summary": "Remove the saved card (only when nothing is owed); turns automatic top-ups off",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/billing/card"
+      },
+      "mcp_tool": "billing_card_remove",
+      "scope": "billing:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "billing.auto_topup.set",
+      "area": "billing",
+      "summary": "Turn automatic top-ups on (charge the saved card when the balance falls below a threshold) or off",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/billing/auto-topup"
+      },
+      "mcp_tool": "billing_auto_topup_set",
+      "scope": "billing:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 100000000,
+            "description": "enabled: top up when the balance falls below this many cents."
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 100000000,
+            "description": "enabled: cents to add each time."
+          }
+        },
+        "required": [
+          "enabled"
+        ],
         "additionalProperties": false
       },
       "output": {
@@ -1744,6 +2445,200 @@
         "required": [
           "model",
           "messages"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.services.list",
+      "area": "byoc",
+      "summary": "Worker services, their machines and request counts",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc/services"
+      },
+      "mcp_tool": "byoc_services_list",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.services.create",
+      "area": "byoc",
+      "summary": "Create a worker service; its worker secrets are shown once",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/byoc/services"
+      },
+      "mcp_tool": "byoc_services_create",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "native": {
+            "type": "boolean",
+            "description": "One native worker with no standby."
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "Must be true: approve worker access."
+          }
+        },
+        "required": [
+          "name",
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.services.remove",
+      "area": "byoc",
+      "summary": "Remove a worker service with its machines and requests",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/byoc/services/{service_id}"
+      },
+      "mcp_tool": "byoc_services_remove",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "Must be true."
+          }
+        },
+        "required": [
+          "service_id",
+          "approved"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.requests.submit",
+      "area": "byoc",
+      "summary": "Submit a request (JSON up to 8 KiB) to a worker service and wait up to 28 s for its result",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/byoc/services/{service_id}/requests"
+      },
+      "mcp_tool": "byoc_requests_submit",
+      "scope": "byoc:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID; resubmitting it returns the same request."
+          },
+          "input": {
+            "type": "object",
+            "description": "The request your worker receives."
+          },
+          "retry_safe": {
+            "type": "boolean",
+            "description": "Must be true: the work is safe to repeat."
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 28
+          }
+        },
+        "required": [
+          "service_id",
+          "request_id",
+          "input",
+          "retry_safe"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "byoc.requests.get",
+      "area": "byoc",
+      "summary": "A request's state and result, waiting up to 28 s while it runs",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/byoc/services/{service_id}/requests/{request_id}"
+      },
+      "mcp_tool": "byoc_requests_get",
+      "scope": "byoc:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 28
+          }
+        },
+        "required": [
+          "service_id",
+          "request_id"
         ],
         "additionalProperties": false
       },
@@ -2853,6 +3748,2226 @@
         },
         "required": [
           "entitlement_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.board.get",
+      "area": "market",
+      "summary": "The public market board: live anonymous requests and offers",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/board"
+      },
+      "mcp_tool": "market_board_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.desk.get",
+      "area": "market",
+      "summary": "This desk's listings, matches, saved searches, deals and introductions (keys work)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/desk"
+      },
+      "mcp_tool": "market_desk_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "partial_searches": {
+            "type": "boolean",
+            "description": "Include saved searches with only some terms."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.searches.stop",
+      "area": "market",
+      "summary": "Stop a saved search",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/searches/{search_id}/stop"
+      },
+      "mcp_tool": "market_searches_stop",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "search_id",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.listings.publish",
+      "area": "market",
+      "summary": "Publish a listing: a dedicated-GPU request (buyer) or offer (seller)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/listings"
+      },
+      "mcp_tool": "market_listings_publish",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listing_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID for the listing; reuse it when retrying."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "specs": {
+            "type": "object",
+            "description": "Terms as the desk's form sends them: kind 'gpu', model, quantity (or minQuantity/maxQuantity), weeks, region, rate (or quoteOnRequest), optional startDate, city, site, deployment; sellers may add priceOptions [{weeks, prepay, rate}]."
+          },
+          "board": {
+            "type": "boolean",
+            "description": "Also show it on the public board."
+          }
+        },
+        "required": [
+          "listing_id",
+          "side",
+          "specs"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.listings.withdraw",
+      "area": "market",
+      "summary": "Withdraw one of your listings",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/listings/{listing_id}/withdraw"
+      },
+      "mcp_tool": "market_listings_withdraw",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listing_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "listing_id",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.intros.request",
+      "area": "market",
+      "summary": "Ask for a private introduction between a buyer request and a seller offer (one of them yours)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/intros"
+      },
+      "mcp_tool": "market_intros_request",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "request_listing_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "offer_listing_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "side",
+          "request_listing_id",
+          "offer_listing_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.intros.decide",
+      "area": "market",
+      "summary": "Accept or decline an introduction someone asked you for",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/intros/decision"
+      },
+      "mcp_tool": "market_intros_decide",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "declined"
+            ]
+          },
+          "request_listing_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "offer_listing_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "legacy_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "Older introductions (sellers): their ID instead of the two listings."
+          }
+        },
+        "required": [
+          "side",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.channel_listings.respond",
+      "area": "market",
+      "summary": "Respond to a listing posted in a chat channel (asks its author for an introduction)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/channel-listings/{listing_ref}/respond"
+      },
+      "mcp_tool": "market_channel_listings_respond",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "listing_ref": {
+            "type": "string",
+            "pattern": "^L-[0-9A-F]{16}$",
+            "maxLength": 18,
+            "description": "L-... as the desk shows it."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "listing_ref",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.channel_listings.decide",
+      "area": "market",
+      "summary": "Accept or decline a response to your channel listing",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/channel-listings/responses/{ref}"
+      },
+      "mcp_tool": "market_channel_listings_decide",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$",
+            "maxLength": 32
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "declined"
+            ]
+          }
+        },
+        "required": [
+          "ref",
+          "side",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.desk.message",
+      "area": "market",
+      "summary": "Send the desk agent a deal message: capture, search or a deal action, as typed on the desk",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/desk/messages"
+      },
+      "mcp_tool": "market_desk_message",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "message_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID; resending it is a no-op."
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 1500
+          }
+        },
+        "required": [
+          "side",
+          "message_id",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.brokerage.get",
+      "area": "market",
+      "summary": "Agent brokerage desk: your mandates, negotiations, Deal Terms status, fees and statement (keys work)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/brokerage"
+      },
+      "mcp_tool": "market_brokerage_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.terms.accept",
+      "area": "market",
+      "summary": "Accept the current agent brokerage Deal Terms",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/terms"
+      },
+      "mcp_tool": "market_terms_accept",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The Deal Terms version market.brokerage.get shows."
+          },
+          "agree": {
+            "type": "boolean",
+            "description": "Must be true."
+          }
+        },
+        "required": [
+          "version",
+          "agree"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.mandates.pause",
+      "area": "market",
+      "summary": "Pause a mandate (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/mandates/{mandate_id}/pause"
+      },
+      "mcp_tool": "market_mandates_pause",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "mandate_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "mandate_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.mandates.resume",
+      "area": "market",
+      "summary": "Resume a paused mandate (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/mandates/{mandate_id}/resume"
+      },
+      "mcp_tool": "market_mandates_resume",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "mandate_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "mandate_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.invoices.pay",
+      "area": "market",
+      "summary": "Pay an open brokerage fee invoice: returns a Stripe Checkout URL",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/invoices/pay"
+      },
+      "mcp_tool": "market_invoices_pay",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "thread_id",
+          "seq"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.profile.get",
+      "area": "market",
+      "summary": "Your contact profile (organization, phone, Telegram), shown to accepted introductions",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/profile"
+      },
+      "mcp_tool": "market_profile_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.profile.update",
+      "area": "market",
+      "summary": "Update your contact profile",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/market/profile"
+      },
+      "mcp_tool": "market_profile_update",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The revision market.profile.get shows."
+          },
+          "organization": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 48,
+            "description": "'' or a phone number."
+          },
+          "telegram": {
+            "type": "string",
+            "maxLength": 33,
+            "description": "'' or a Telegram username."
+          }
+        },
+        "required": [
+          "revision",
+          "organization",
+          "phone",
+          "telegram"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.profile.reputation",
+      "area": "market",
+      "summary": "Your ratings from introductions",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/profile/reputation"
+      },
+      "mcp_tool": "market_profile_reputation",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.profile.sharing.get",
+      "area": "market",
+      "summary": "The public link to your anonymous profile, if shared",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/profile/sharing"
+      },
+      "mcp_tool": "market_profile_sharing_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.profile.sharing.set",
+      "area": "market",
+      "summary": "Share or unshare your anonymous public profile",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/market/profile/sharing"
+      },
+      "mcp_tool": "market_profile_sharing_set",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "visible"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.contacts.get",
+      "area": "market",
+      "summary": "An accepted introduction's contact card",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/contacts/{ref}"
+      },
+      "mcp_tool": "market_contacts_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 160,
+            "description": "The introduction reference the desk shows."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "ref",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deal_sources.list",
+      "area": "market",
+      "summary": "This desk's connected deal sources (spreadsheets, CRMs, channels, tenders; keys work)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/deal-sources"
+      },
+      "mcp_tool": "market_deal_sources_list",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deal_sources.search",
+      "area": "market",
+      "summary": "Search this desk's deal sources and public posts for a brief (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/deal-sources/search"
+      },
+      "mcp_tool": "market_deal_sources_search",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "brief": {
+            "type": "object",
+            "description": "Optional terms: model, quantity, weeks, region, rate."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deal_sources.add",
+      "area": "market",
+      "summary": "Connect a deal source (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/deal-sources"
+      },
+      "mcp_tool": "market_deal_sources_add",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sheets",
+              "airtable",
+              "csv",
+              "inbox",
+              "slackChannel",
+              "discordChannel",
+              "hubspot",
+              "salesforce",
+              "portfolio",
+              "ted",
+              "sam",
+              "xPost",
+              "linkedin",
+              "discord"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 80
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "The source URL or ID, as the kind needs."
+          },
+          "market_side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "Which side the source lists."
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "Access token, where the kind needs one (stored encrypted)."
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1200,
+            "description": "Pasted post text (linkedin, discord, xPost)."
+          }
+        },
+        "required": [
+          "source_id",
+          "side",
+          "kind",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deal_sources.refresh",
+      "area": "market",
+      "summary": "Pull a deal source again (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/deal-sources/{source_id}/refresh"
+      },
+      "mcp_tool": "market_deal_sources_refresh",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "source_id",
+          "side",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.deal_sources.remove",
+      "area": "market",
+      "summary": "Disconnect a deal source (keys work)",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/market/deal-sources/{source_id}"
+      },
+      "mcp_tool": "market_deal_sources_remove",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "source_id",
+          "side",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.team.get",
+      "area": "market",
+      "summary": "Your Market teams, invitations, members, shared deals and captured chats",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/team"
+      },
+      "mcp_tool": "market_team_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "Show this team in detail."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.team.manage",
+      "area": "market",
+      "summary": "Manage Market teams: create, invite, accept, decline, remove, leave, share and capture settings",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/team/actions"
+      },
+      "mcp_tool": "market_team_manage",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "accept",
+              "decline",
+              "invite",
+              "remove",
+              "leave",
+              "share",
+              "unshare",
+              "automatic",
+              "whatsapp",
+              "capture-inbox",
+              "update-capture",
+              "import-history"
+            ]
+          },
+          "team": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "accept, decline, remove: the membership; unshare: the share; update-capture: the capture."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "invite: the teammate."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+[1-9][0-9]{6,14}$",
+            "maxLength": 16,
+            "description": "whatsapp: your number in E.164."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "deal",
+              "listing"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "terms": {
+            "type": "object",
+            "description": "share: the terms as market.team.get shows them."
+          },
+          "follow_changes": {
+            "type": "boolean"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "New",
+              "Qualifying",
+              "Negotiating",
+              "Won",
+              "Lost"
+            ]
+          },
+          "cost_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "sell_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 25,
+            "items": {
+              "type": "object"
+            },
+            "description": "import-history: captured chat rows."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.outcomes.list",
+      "area": "market",
+      "summary": "Your introductions with their outcomes, ratings and notes",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/outcomes"
+      },
+      "mcp_tool": "market_outcomes_list",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.outcomes.record",
+      "area": "market",
+      "summary": "Record how an introduction went",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/market/outcomes/{ref}"
+      },
+      "mcp_tool": "market_outcomes_record",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 160
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "discussing",
+              "agreed",
+              "completed",
+              "passed"
+            ]
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "Share the rating (needs a rating)."
+          }
+        },
+        "required": [
+          "ref",
+          "side",
+          "revision",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.intro_messages.list",
+      "area": "market",
+      "summary": "Messages with the other party of an accepted introduction",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/outcomes/{ref}/messages"
+      },
+      "mcp_tool": "market_intro_messages_list",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 160
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "before": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ref",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.intro_messages.send",
+      "area": "market",
+      "summary": "Send a message to the other party of an accepted introduction",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/outcomes/{ref}/messages"
+      },
+      "mcp_tool": "market_intro_messages_send",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 160
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "message_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "A new UUID."
+          },
+          "body": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 1500
+          }
+        },
+        "required": [
+          "ref",
+          "side",
+          "message_id",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.intros.slack",
+      "area": "market",
+      "summary": "Open a shared Slack channel with an accepted introduction (both desks paired to Slack)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/outcomes/{ref}/slack"
+      },
+      "mcp_tool": "market_intros_slack",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 160
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "ref",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.infrastructure.get",
+      "area": "market",
+      "summary": "The infrastructure market (hardware, colocation, other): board, your listings and introductions",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/infrastructure"
+      },
+      "mcp_tool": "market_infrastructure_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "hardware",
+              "colocation",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "side",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.infrastructure.manage",
+      "area": "market",
+      "summary": "Draft, publish or withdraw an infrastructure listing; request, accept, decline or cancel an introduction",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/infrastructure/{action}"
+      },
+      "mcp_tool": "market_infrastructure_manage",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "publish",
+              "withdraw",
+              "connect",
+              "accept",
+              "decline",
+              "cancel"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "hardware",
+              "colocation",
+              "other"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "draft/publish/withdraw: the listing (a new UUID to add one); connect: a new introduction UUID; accept/decline/cancel: the introduction."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "draft/publish/withdraw: 0 for a new listing, else its revision."
+          },
+          "specs": {
+            "type": "object",
+            "description": "draft/publish: resource, quantity, months, region, priceCents, basis, details and the category fields."
+          },
+          "ceiling_cents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000000
+          },
+          "ceiling_basis": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "ceiling_team": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "listing_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "connect: the listing."
+          }
+        },
+        "required": [
+          "action",
+          "side",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.weeks.list",
+      "area": "market",
+      "summary": "Weekly node reservations: open windows and your reservations",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/weeks"
+      },
+      "mcp_tool": "market_weeks_list",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.weeks.calendar",
+      "area": "market",
+      "summary": "A weekly window's free nodes per week",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/weeks/{window_id}/calendar"
+      },
+      "mcp_tool": "market_weeks_calendar",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "window_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.weeks.manage",
+      "area": "market",
+      "summary": "Weekly reservations: sellers publish, close, accept or decline; buyers request, withdraw or release",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/weeks/{action}"
+      },
+      "mcp_tool": "market_weeks_manage",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "request",
+              "close",
+              "accept",
+              "decline",
+              "withdraw",
+              "release"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "publish/request: a new UUID; otherwise the window or reservation."
+          },
+          "window_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36,
+            "description": "request: the window."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "GPU model as the Market names it, e.g. 'H100 SXM'."
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "'US East', 'US Central', 'US West', 'Europe', 'Asia Pacific' (or 'Any region' for buyers)."
+          },
+          "pool": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "delivery": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "gpus_per_node": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 128
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "cents_per_node_week": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "first_week": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "maxLength": 10,
+            "description": "A Monday, YYYY-MM-DD."
+          },
+          "last_week": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "maxLength": 10,
+            "description": "A Monday, YYYY-MM-DD."
+          }
+        },
+        "required": [
+          "action",
+          "side",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.channels.get",
+      "area": "market",
+      "summary": "This desk's chat channels (Slack, Telegram, WhatsApp, X, email), delivery and schedule (keys work)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/channels"
+      },
+      "mcp_tool": "market_channels_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          }
+        },
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.channels.manage",
+      "area": "market",
+      "summary": "Chat channels: get a pairing code, unlink, disconnect, mute, unmute, set the delivery channel or the schedule",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/channels/{action}"
+      },
+      "mcp_tool": "market_channels_manage",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "code",
+              "unlink",
+              "disconnect",
+              "mute",
+              "unmute",
+              "destination",
+              "schedule"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "slack",
+              "telegram",
+              "whatsapp",
+              "x",
+              "email"
+            ]
+          },
+          "digest": {
+            "type": "boolean"
+          },
+          "expiry": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "side"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.agent_grants.list",
+      "area": "market",
+      "summary": "Agent connections (nds_ tokens for the Market's own MCP server)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/agent-grants"
+      },
+      "mcp_tool": "market_agent_grants_list",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.agent_grants.create",
+      "area": "market",
+      "summary": "Create an agent connection token for the Market MCP server; shown once, 30 days",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/agent-grants"
+      },
+      "mcp_tool": "market_agent_grants_create",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.agent_grants.update",
+      "area": "market",
+      "summary": "Change an agent connection's access",
+      "status": "live",
+      "http": {
+        "method": "PUT",
+        "path": "/v1/market/agent-grants/{grant_id}"
+      },
+      "mcp_tool": "market_agent_grants_update",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "grant_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "required": [
+          "grant_id",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.agent_grants.revoke",
+      "area": "market",
+      "summary": "Revoke an agent connection",
+      "status": "live",
+      "http": {
+        "method": "DELETE",
+        "path": "/v1/market/agent-grants/{grant_id}"
+      },
+      "mcp_tool": "market_agent_grants_revoke",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "grant_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "grant_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.account.get",
+      "area": "market",
+      "summary": "Your Market account: devices and linked X account; or one page of a data export",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/account"
+      },
+      "mcp_tool": "market_account_get",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "export": {
+            "type": "string",
+            "enum": [
+              "sections",
+              "profile",
+              "listings",
+              "channelListings",
+              "deals",
+              "searches",
+              "memory",
+              "outcomes",
+              "messages",
+              "mailbox",
+              "devices"
+            ]
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.account.manage",
+      "area": "market",
+      "summary": "Unlink X, sign out every device and agent, or close the Market account (confirm 'CLOSE')",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/account/actions"
+      },
+      "mcp_tool": "market_account_manage",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "unlink-x",
+              "logout-all",
+              "close"
+            ]
+          },
+          "confirm": {
+            "type": "string",
+            "maxLength": 5,
+            "description": "close: exactly 'CLOSE'."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.screening.status",
+      "area": "market",
+      "summary": "Counterparty screening list status (US Consolidated Screening List; keys work)",
+      "status": "live",
+      "http": {
+        "method": "GET",
+        "path": "/v1/market/screening"
+      },
+      "mcp_tool": "market_screening_status",
+      "scope": "market:read",
+      "read_only": true,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.screening.check",
+      "area": "market",
+      "summary": "Screen a counterparty name against the Consolidated Screening List (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/screening"
+      },
+      "mcp_tool": "market_screening_check",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.chat_briefs.open",
+      "area": "market",
+      "summary": "Review or save a brief captured from a chat link (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/chat-briefs"
+      },
+      "mcp_tool": "market_chat_briefs_open",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "review",
+              "save"
+            ]
+          },
+          "sync": {
+            "type": "boolean",
+            "description": "save: also follow the chat as a source."
+          }
+        },
+        "required": [
+          "token",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "market.broker.ask",
+      "area": "market",
+      "summary": "One turn with the Market sourcing agent: it searches listings and sources for your brief (keys work)",
+      "status": "live",
+      "http": {
+        "method": "POST",
+        "path": "/v1/market/broker"
+      },
+      "mcp_tool": "market_broker_ask",
+      "scope": "market:write",
+      "read_only": false,
+      "billed": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "seller"
+            ],
+            "description": "The desk: 'buyer' or 'seller'."
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 1500
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "maxLength": 900
+              }
+            },
+            "description": "Earlier turns as ['user' | 'agent', text]."
+          },
+          "brief": {
+            "type": "object",
+            "description": "Terms so far: model, quantity, weeks, region, rate, startDate."
+          },
+          "explicit_selection": {
+            "type": "boolean"
+          },
+          "selected": {
+            "type": "string",
+            "maxLength": 36
+          },
+          "results": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "maxLength": 36
+            }
+          }
+        },
+        "required": [
+          "side",
+          "message"
         ],
         "additionalProperties": false
       },

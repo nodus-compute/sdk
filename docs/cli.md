@@ -5,7 +5,7 @@
 ## Install
 
 ```sh
-cargo install --git https://github.com/nodus-compute/sdk nodus-cli
+cargo install nodus-cli
 ```
 
 or build from a checkout with `cargo build --release -p nodus-cli` (the binary is `target/release/nodus`).
